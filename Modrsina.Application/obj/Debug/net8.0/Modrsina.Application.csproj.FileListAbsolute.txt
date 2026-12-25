@@ -1,0 +1,15 @@
+E:\Modrsina\Modrsina.Application\bin\Debug\net8.0\Modrsina.Application.deps.json
+E:\Modrsina\Modrsina.Application\bin\Debug\net8.0\Modrsina.Application.dll
+E:\Modrsina\Modrsina.Application\bin\Debug\net8.0\Modrsina.Application.pdb
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.GeneratedMSBuildEditorConfig.editorconfig
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.AssemblyInfoInputs.cache
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.AssemblyInfo.cs
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.csproj.CoreCompileInputs.cache
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.dll
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\refint\Modrsina.Application.dll
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.pdb
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\ref\Modrsina.Application.dll
+E:\Modrsina\Modrsina.Application\bin\Debug\net8.0\Modrsina.Domain.dll
+E:\Modrsina\Modrsina.Application\bin\Debug\net8.0\Modrsina.Domain.pdb
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.Application.csproj.AssemblyReference.cache
+E:\Modrsina\Modrsina.Application\obj\Debug\net8.0\Modrsina.AB07A064.Up2Date

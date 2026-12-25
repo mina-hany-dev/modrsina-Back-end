@@ -1,0 +1,11 @@
+E:\Modrsina\Modrsina.Domain\bin\Release\net8.0\Modrsina.Domain.deps.json
+E:\Modrsina\Modrsina.Domain\bin\Release\net8.0\Modrsina.Domain.dll
+E:\Modrsina\Modrsina.Domain\bin\Release\net8.0\Modrsina.Domain.pdb
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\Modrsina.Domain.GeneratedMSBuildEditorConfig.editorconfig
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\Modrsina.Domain.AssemblyInfoInputs.cache
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\Modrsina.Domain.AssemblyInfo.cs
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\Modrsina.Domain.csproj.CoreCompileInputs.cache
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\Modrsina.Domain.dll
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\refint\Modrsina.Domain.dll
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\Modrsina.Domain.pdb
+E:\Modrsina\Modrsina.Domain\obj\Release\net8.0\ref\Modrsina.Domain.dll
