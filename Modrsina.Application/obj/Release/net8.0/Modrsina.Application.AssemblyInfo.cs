@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Modrsina.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+30cc6f1d26d2d439232226c2f8e45a9c34530087")]
 [assembly: System.Reflection.AssemblyProductAttribute("Modrsina.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Modrsina.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

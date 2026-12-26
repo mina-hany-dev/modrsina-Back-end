@@ -62,5 +62,14 @@ namespace Modrsina.Infrastructure.Repositories
             _context.TeacherStudents.Remove(teacherStudent);
             return Task.CompletedTask;
         }
+        public async Task<List<Teacher>> GetTeachersByStudentIdAsync(int studentId)
+        {
+            return await _context.TeacherStudents
+                .AsNoTracking()
+                .Where(x => x.StudentId == studentId)
+                .OrderByDescending(x => x.JoinedAt)
+                .Select(x => x.Teacher)
+                .ToListAsync();
+        }
     }
 }
