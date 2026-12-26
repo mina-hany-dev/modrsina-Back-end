@@ -12,7 +12,9 @@ using Modrsina.Infrastructure.Repositories;
 using Modrsina.Infrastructure.ServiceImplementation;
 using Modrsina.Infrastructure.Services;
 using Modrsina.Middlewares;
-
+using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 namespace Modrsina
 {
     public class Program
@@ -74,6 +76,19 @@ namespace Modrsina
                 });
 
             builder.Services.AddAuthorization();
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+                options.AddPolicy("password", context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(15)
+                        }));
+            });
 
             // Dependency Injection
             builder.Services.AddScoped<IUserRepo, UserRepo>();
@@ -106,7 +121,32 @@ namespace Modrsina
             // Controllers & Swagger
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+            });
 
             builder.Services.AddScoped<UserAccessFilter>();
             builder.Services.AddHttpClient<IBunnyStreamService, BunnyStreamService>(client =>
@@ -143,7 +183,7 @@ namespace Modrsina
 
             app.UseAuthentication();
             app.UseAuthorization();
-
+            app.UseRateLimiter();
             app.MapControllers();
 
             app.Run();

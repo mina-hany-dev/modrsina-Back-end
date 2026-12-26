@@ -10,5 +10,7 @@ namespace Modrsina.Application.Interface
     public interface IStudentService
     {
         Task<JoinStudentResultDto> JoinStudent(string code);
+        Task<List<StudentTeacherDto>> GetMyTeachersAsync();
+        Task ChangeMyPasswordAsync(ChangePasswordDto dto);
     }
 }

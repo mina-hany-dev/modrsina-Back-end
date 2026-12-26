@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Application.Interface;
-
+using Microsoft.AspNetCore.RateLimiting;
+using Modrsina.Application.DTOs;
 namespace Modrsina.Controllers
 {
     public class UserController(IStudentService studentService) : Controller
@@ -17,6 +18,26 @@ namespace Modrsina.Controllers
                 return BadRequest(result);
 
             return Ok(result);
+        }
+        [Authorize(Roles = "Student")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpGet("api/student/teachers")]
+        public async Task<IActionResult> GetMyTeachers()
+        {
+            var teachers = await _studentService.GetMyTeachersAsync();
+            return Ok(teachers);
+        }
+        [Authorize(Roles = "Student")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [EnableRateLimiting("password")]
+        [HttpPost("api/student/password")]
+        public async Task<IActionResult> ChangeMyPassword([FromBody] ChangePasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            await _studentService.ChangeMyPasswordAsync(dto);
+            return NoContent();
         }
         //[Authorize(Roles = "Teacher")]
         //[HttpPost("/join/{code}")]

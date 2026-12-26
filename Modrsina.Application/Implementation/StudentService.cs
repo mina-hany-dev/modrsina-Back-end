@@ -8,10 +8,11 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using Modrsina.Application.Exceptions;
 
 namespace Modrsina.Application.Implementation
 {
-    public class StudentService(IUnitOfWork unitOfWork,ITeacherPlan teacherPlan,ITeacherStudent teacherStudent,IUserRepo userRepo,IJwtTokenService jwtTokenService,ITeacherCode teacherCode,ITeacherCodeService teacherCodeService) : IStudentService
+    public class StudentService(IUnitOfWork unitOfWork,ITeacherPlan teacherPlan,ITeacherStudent teacherStudent,IUserRepo userRepo,IJwtTokenService jwtTokenService,ITeacherCode teacherCode,ITeacherCodeService teacherCodeService, IPasswordHasher passwordHasher) : IStudentService
     {
         private readonly ITeacherCode _teacherCode = teacherCode;
         private readonly IJwtTokenService _jwtTokenService = jwtTokenService;
@@ -19,6 +20,7 @@ namespace Modrsina.Application.Implementation
         private readonly ITeacherStudent _TeacherStudent = teacherStudent;
         private readonly ITeacherPlan _teacherPlan = teacherPlan;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
+        private readonly IPasswordHasher _passwordHasher = passwordHasher;
         public async Task<JoinStudentResultDto> JoinStudent(string code)
         {
             var userId = _jwtTokenService.GetIdByJwt();
@@ -80,6 +82,42 @@ namespace Modrsina.Application.Implementation
                 await _unitOfWork.RollbackTransactionAsync();
                 throw;
             }
+        }
+        public async Task<List<StudentTeacherDto>> GetMyTeachersAsync()
+        {
+            var studentId = _jwtTokenService.GetIdByJwt();
+
+            var teachers = await _TeacherStudent
+                .GetTeachersByStudentIdAsync(studentId);
+
+            return teachers
+                .Select(teacher => new StudentTeacherDto
+                {
+                    Id = teacher.PublicId,
+                    Name = $"{teacher.FirstName} {teacher.LastName}",
+                    Avatar = teacher.Img
+                })
+                .ToList();
+        }
+        public async Task ChangeMyPasswordAsync(ChangePasswordDto dto)
+        {
+            var studentId = _jwtTokenService.GetIdByJwt();
+
+            var user = await _userRepo.GetByIdAsync(studentId);
+
+            if (user is not Student)
+                throw new BadRequestException("Invalid student account.");
+
+            if (!_passwordHasher.CheckPassword(dto.CurrentPassword, user.HashPassword))
+                throw new BadRequestException("Current password is incorrect.");
+
+            if (dto.NewPassword == dto.CurrentPassword)
+                throw new BadRequestException("New password must be different.");
+
+            user.ChangePassword(_passwordHasher.HashPassword(dto.NewPassword));
+            user.UpdateRefreshToken(null, null);
+
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

@@ -24,5 +24,6 @@ namespace Modrsina.Domain.Interfaces
         Task<bool> ExistsAsync(int teacherId, int studentId);
 
         Task DeleteAsync(TeacherStudent teacherStudent);
+        Task<List<Teacher>> GetTeachersByStudentIdAsync(int studentId);
     }
 }
