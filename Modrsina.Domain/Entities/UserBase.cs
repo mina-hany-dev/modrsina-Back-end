@@ -25,6 +25,7 @@ namespace Modrsina.Domain.Entities
         public DateTime RegisterIn {  get; private set; }
         public DateTime? LastActivity { get; private set; }
         public Affiliate? Affiliate { get; private set; }
+        public bool IsDeleted { get; private set; }
 
         protected UserBase()
         {
@@ -53,6 +54,7 @@ namespace Modrsina.Domain.Entities
             RefToken = null;
             PublicId = Guid.NewGuid();
             RegisterIn = DateTime.UtcNow;
+            IsDeleted = false;
         }
         public void UpdateRefreshToken(
             string? refToken,
@@ -60,6 +62,10 @@ namespace Modrsina.Domain.Entities
         {
             RefToken = refToken;
             RefTokenExpiresAt = expiresAt;
+        }
+        public void ToggleDeleteUser()
+        {
+            IsDeleted = !IsDeleted;
         }
         public void UpdateName(string firstName, string lastName)
         {

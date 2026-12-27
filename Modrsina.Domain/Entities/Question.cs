@@ -33,19 +33,21 @@ namespace Modrsina.Domain.Entities
             string title,
             string questionExplain,
             QuestionType questionType,
-            int examId)
+            int examId,
+            int QuestionDegree)
         {
             ValidateTitle(title);
             ValidateQuestionExplain(questionExplain);
             ValidateQuestionType(questionType);
             ValidateExamId(examId);
+            ValidateDegree(QuestionDegree);
 
             return new Question
             {
                 Title = title,
                 QuestionExplain = questionExplain,
                 QuestionType = questionType,
-                ExamId = examId
+                ExamId = examId,
             };
         }
 
@@ -54,6 +56,15 @@ namespace Modrsina.Domain.Entities
         {
             ValidateTitle(title);
             Title = title.Trim();
+        }
+        public static void ValidateDegree(int Degree)
+        {
+            if(Degree <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(Degree),
+                    "Exam ID must be greater than zero.");
+            }
         }
 
         public void UpdateQuestionExplain(string questionExplain)

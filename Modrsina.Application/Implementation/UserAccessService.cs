@@ -29,5 +29,11 @@ namespace Modrsina.Infrastructure.ServiceImplementation
 
             return true;
         }
+        public async Task<bool> IsDeletedAsync(int userId)
+        {
+            var user = await _userRepo.GetByIdAsync(userId);
+
+            return user?.IsDeleted ?? false;
+        }
     }
 }

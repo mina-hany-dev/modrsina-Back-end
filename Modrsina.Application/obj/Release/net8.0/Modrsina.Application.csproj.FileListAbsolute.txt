@@ -29,3 +29,19 @@ F:\Modarsina_Back_End\Modrsina.Application\obj\Release\net8.0\Modrsina.Applicati
 F:\Modarsina_Back_End\Modrsina.Application\obj\Release\net8.0\refint\Modrsina.Application.dll
 F:\Modarsina_Back_End\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.pdb
 F:\Modarsina_Back_End\Modrsina.Application\obj\Release\net8.0\ref\Modrsina.Application.dll
+D:\Modrsina Clone\Modrsina.Application\bin\Release\net8.0\Modrsina.Application.deps.json
+D:\Modrsina Clone\Modrsina.Application\bin\Release\net8.0\Modrsina.Application.dll
+D:\Modrsina Clone\Modrsina.Application\bin\Release\net8.0\Modrsina.Application.pdb
+D:\Modrsina Clone\Modrsina.Application\bin\Release\net8.0\Modrsina.Domain.dll
+D:\Modrsina Clone\Modrsina.Application\bin\Release\net8.0\Modrsina.Domain.pdb
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.csproj.AssemblyReference.cache
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.AssemblyInfoInputs.cache
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.AssemblyInfo.cs
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.csproj.CoreCompileInputs.cache
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.sourcelink.json
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.AB07A064.Up2Date
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.dll
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\refint\Modrsina.Application.dll
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\Modrsina.Application.pdb
+D:\Modrsina Clone\Modrsina.Application\obj\Release\net8.0\ref\Modrsina.Application.dll

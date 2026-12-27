@@ -10,5 +10,6 @@ namespace Modrsina.Application.Interface
     public interface IExamService
     {
         Task AddAsync(AddExamDto examDto);
+        Task AddQuestionToExam(QuestionRequest questionRequest);
     }
 }

@@ -37,3 +37,23 @@ F:\Modarsina_Back_End\Modrsina.Infrastructure\obj\Release\net8.0\refint\Modrsina
 F:\Modarsina_Back_End\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.pdb
 F:\Modarsina_Back_End\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.genruntimeconfig.cache
 F:\Modarsina_Back_End\Modrsina.Infrastructure\obj\Release\net8.0\ref\Modrsina.Infrastructure.dll
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Infrastructure.deps.json
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Infrastructure.runtimeconfig.json
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Infrastructure.dll
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Infrastructure.pdb
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Application.dll
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Domain.dll
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Application.pdb
+D:\Modrsina Clone\Modrsina.Infrastructure\bin\Release\net8.0\Modrsina.Domain.pdb
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.csproj.AssemblyReference.cache
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.AssemblyInfoInputs.cache
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.AssemblyInfo.cs
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.csproj.CoreCompileInputs.cache
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.sourcelink.json
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.7DF408F9.Up2Date
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.dll
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\refint\Modrsina.Infrastructure.dll
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.pdb
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\Modrsina.Infrastructure.genruntimeconfig.cache
+D:\Modrsina Clone\Modrsina.Infrastructure\obj\Release\net8.0\ref\Modrsina.Infrastructure.dll

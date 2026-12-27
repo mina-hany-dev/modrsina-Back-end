@@ -25,6 +25,7 @@ namespace Modrsina.Infrastructure.Data
         public DbSet<Requests> Requests { get; set; }
         public DbSet<Additions> Additions { get; set; }
         public DbSet<TeacherAddition> TeacherAdditions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

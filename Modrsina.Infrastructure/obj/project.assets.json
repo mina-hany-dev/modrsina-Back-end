@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net8.0": {
       "Azure.Core/1.41.0": {
@@ -4042,23 +4042,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ADMIN\\.nuget\\packages\\": {},
+    "C:\\Users\\Infotech\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "F:\\Modarsina_Back_End\\Modrsina.Infrastructure\\Modrsina.Infrastructure.csproj",
+      "projectUniqueName": "D:\\Modrsina Clone\\Modrsina.Infrastructure\\Modrsina.Infrastructure.csproj",
       "projectName": "Modrsina.Infrastructure",
-      "projectPath": "F:\\Modarsina_Back_End\\Modrsina.Infrastructure\\Modrsina.Infrastructure.csproj",
-      "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
-      "outputPath": "F:\\Modarsina_Back_End\\Modrsina.Infrastructure\\obj\\",
+      "projectPath": "D:\\Modrsina Clone\\Modrsina.Infrastructure\\Modrsina.Infrastructure.csproj",
+      "packagesPath": "C:\\Users\\Infotech\\.nuget\\packages\\",
+      "outputPath": "D:\\Modrsina Clone\\Modrsina.Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\ADMIN\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Infotech\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -4071,13 +4071,14 @@
       },
       "frameworks": {
         "net8.0": {
+          "framework": "net8.0",
           "targetAlias": "net8.0",
           "projectReferences": {
-            "F:\\Modarsina_Back_End\\Modrsina.Application\\Modrsina.Application.csproj": {
-              "projectPath": "F:\\Modarsina_Back_End\\Modrsina.Application\\Modrsina.Application.csproj"
+            "D:\\Modrsina Clone\\Modrsina.Application\\Modrsina.Application.csproj": {
+              "projectPath": "D:\\Modrsina Clone\\Modrsina.Application\\Modrsina.Application.csproj"
             },
-            "F:\\Modarsina_Back_End\\Modrsina.Domain\\Modrsina.Domain.csproj": {
-              "projectPath": "F:\\Modarsina_Back_End\\Modrsina.Domain\\Modrsina.Domain.csproj"
+            "D:\\Modrsina Clone\\Modrsina.Domain\\Modrsina.Domain.csproj": {
+              "projectPath": "D:\\Modrsina Clone\\Modrsina.Domain\\Modrsina.Domain.csproj"
             }
           }
         }
@@ -4092,10 +4093,11 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.300"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net8.0": {
+        "framework": "net8.0",
         "targetAlias": "net8.0",
         "dependencies": {
           "BCrypt.Net-Next": {
@@ -4130,6 +4132,20 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -4138,7 +4154,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.320/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
