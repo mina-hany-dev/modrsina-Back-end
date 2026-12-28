@@ -52,6 +52,18 @@ namespace Modrsina.Infrastructure.Data
             modelBuilder.Entity<UserAffiliate>()
                 .HasIndex(x => x.NewTeacherId)
                 .IsUnique();
+
+            modelBuilder.Entity<ExamAttempt>()
+                .HasOne(x => x.Student)
+                .WithMany()
+                .HasForeignKey(x => x.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StudentAnswer>()
+                .HasOne(x => x.Question)
+                .WithMany()
+                .HasForeignKey(x => x.QuestionId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

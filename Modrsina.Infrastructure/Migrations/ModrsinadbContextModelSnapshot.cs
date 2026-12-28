@@ -808,7 +808,7 @@ namespace Modrsina.Infrastructure.Migrations
                     b.HasOne("Modrsina.Domain.Entities.Student", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Exam");
@@ -892,7 +892,7 @@ namespace Modrsina.Infrastructure.Migrations
                     b.HasOne("Modrsina.Domain.Entities.Question", "Question")
                         .WithMany()
                         .HasForeignKey("QuestionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Attempt");

@@ -39,7 +39,7 @@ namespace Modrsina.Infrastructure.Migrations
                         column: x => x.StudentId,
                         principalTable: "users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -69,7 +69,7 @@ namespace Modrsina.Infrastructure.Migrations
                         column: x => x.QuestionId,
                         principalTable: "questions",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
