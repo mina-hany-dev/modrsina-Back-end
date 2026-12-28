@@ -23,7 +23,8 @@ namespace Modrsina.Tests
         public FakeFileStorageService FileStorage { get; }
         public FakeBunnyStreamService BunnyStream { get; }
         public VideoService VideoService { get; }
-        public PlanRequestService PlanRequestService { get; }
+        public PurchaseRequestService PurchaseRequestService { get; }
+        public WalletService WalletService { get; }
 
         public TestServices(TestDatabase db, int userId)
         {
@@ -118,13 +119,24 @@ namespace Modrsina.Tests
                 Jwt,
                 db.UnitOfWork);
 
-            PlanRequestService = new PlanRequestService(
+            PurchaseRequestService = new PurchaseRequestService(
                 Jwt,
                 db.Users,
                 db.Requests,
                 db.PlanRepository,
+                db.Courses,
                 db.TeacherPlans,
+                db.CourseEnrollments,
                 FileStorage,
+                db.UnitOfWork);
+
+            WalletService = new WalletService(
+                Jwt,
+                db.Users,
+                db.PlanRepository,
+                db.Additions,
+                db.TeacherPlans,
+                db.TeacherAdditions,
                 db.UnitOfWork);
         }
     }

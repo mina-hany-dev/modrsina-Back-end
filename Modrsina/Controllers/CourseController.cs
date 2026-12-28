@@ -1,15 +1,20 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Modrsina.Adapters;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
+using Modrsina.Models;
 
 namespace Modrsina.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class CourseController(ICourseService courseService) : ControllerBase
+    public class CourseController(
+        ICourseService courseService,
+        IPurchaseRequestService purchaseRequestService) : ControllerBase
     {
         private readonly ICourseService _courseService = courseService;
+        private readonly IPurchaseRequestService _purchaseRequestService = purchaseRequestService;
 
         // Teacher Action 
         [Authorize(Roles = "Teacher")]
@@ -37,6 +42,22 @@ namespace Modrsina.Controllers
         }
 
         // Student Actions 
+        [Authorize(Roles = "Student")]
+        [HttpPost("request")]
+        public async Task<IActionResult> RequestCourse([FromForm] CoursePurchaseForm form)
+        {
+            var result = await _purchaseRequestService.CreateCourseRequestAsync(
+                new CreateCoursePurchaseDto
+                {
+                    CoursePublicId = form.CoursePublicId,
+                    PriceImg = form.PriceImg is null
+                        ? null
+                        : new FormFileAdapter(form.PriceImg)
+                });
+
+            return Ok(result);
+        }
+
         [Authorize(Roles = "Student")]
         [HttpGet("my-courses")]
         public async Task<IActionResult> GetMyCourses()

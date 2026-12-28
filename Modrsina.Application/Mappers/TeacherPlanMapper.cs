@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,6 +14,8 @@ namespace Modrsina.Application.Mappers
         {
             return new TeacherPlandto
             {
+                PlanId = teacherPlan.PlanId,
+
                 StartIn = teacherPlan.StartIn,
                 ExpaireAt = teacherPlan.ExpaireAt,
 

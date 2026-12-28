@@ -123,7 +123,7 @@ namespace Modrsina.Tests
             Assert.Equal(5, question.QuestionDegree);
             Assert.Null(question.CorrectAnswer);
             Assert.Equal(2, question.Options.Count);
-            Assert.Single(question.Options.Where(x => x.IsCorrect));
+            Assert.Single(question.Options, x => x.IsCorrect);
         }
 
         [Fact]

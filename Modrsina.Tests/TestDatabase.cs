@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
+using Modrsina.Domain.enums;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
 using Modrsina.Infrastructure.Repositories;
@@ -30,6 +31,8 @@ namespace Modrsina.Tests
         public ICodeCourseRepo CourseCodes { get; }
         public ICourseEnrollmentRepo CourseEnrollments { get; }
         public IVedioRepo Vedios { get; }
+        public IAdditionsRepo Additions { get; }
+        public ITeacherAdditionRepo TeacherAdditions { get; }
 
         public TestDatabase()
         {
@@ -59,6 +62,8 @@ namespace Modrsina.Tests
             CourseCodes = new CodeCourseRepo(Context);
             CourseEnrollments = new CourseEnrollmentRepo(Context);
             Vedios = new VedioRepo(Context);
+            Additions = new AdditionsRepo(Context);
+            TeacherAdditions = new TeacherAdditionRepo(Context);
             UnitOfWork = new UnitOfWork(Context, Users);
         }
 
@@ -144,6 +149,19 @@ namespace Modrsina.Tests
             await Context.SaveChangesAsync();
 
             return admin;
+        }
+
+        public async Task<Additions> AddAdditionAsync(
+            AdditionType additionType = AdditionType.Students,
+            int count = 50,
+            decimal price = 100)
+        {
+            var addition = new Additions(count, price, additionType);
+
+            await Context.Additions.AddAsync(addition);
+            await Context.SaveChangesAsync();
+
+            return addition;
         }
 
         public async Task<Plans> AddPlanAsync(

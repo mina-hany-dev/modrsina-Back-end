@@ -9,16 +9,16 @@ namespace Modrsina.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class PlanController(IPlanRequestService planRequestService) : ControllerBase
+    public class PlanController(IPurchaseRequestService planRequestService) : ControllerBase
     {
-        private readonly IPlanRequestService _planRequestService = planRequestService;
+        private readonly IPurchaseRequestService _purchaseRequestService = planRequestService;
 
         // Admin Actions
         [HttpPost("/Approve/{RequestId}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ApproveBuyRequest(int RequestId)
         {
-            var result = await _planRequestService.ApproveAsync(RequestId);
+            var result = await _purchaseRequestService.ApproveAsync(RequestId);
             return Ok(result);
         }
 
@@ -26,7 +26,15 @@ namespace Modrsina.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetPendingRequests()
         {
-            var result = await _planRequestService.GetPendingAsync();
+            var result = await _purchaseRequestService.GetPendingAsync();
+            return Ok(result);
+        }
+
+        [HttpPost("/Reject/{RequestId}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> RejectBuyRequest(int RequestId)
+        {
+            var result = await _purchaseRequestService.RejectAsync(RequestId);
             return Ok(result);
         }
 
@@ -35,7 +43,7 @@ namespace Modrsina.Controllers
         [Authorize(Roles = "Teacher")]
         public async Task<IActionResult> BuyRequest([FromForm] CreatePlanRequestForm form)
         {
-            var result = await _planRequestService.CreateAsync(new CreatePlanRequestDto
+            var result = await _purchaseRequestService.CreatePlanRequestAsync(new CreatePlanRequestDto
             {
                 PlanId = form.PlanId,
                 PriceImg = form.PriceImg is null

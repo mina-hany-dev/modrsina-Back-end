@@ -26,10 +26,10 @@ namespace Modrsina.Tests
             var plan = await db.AddPlanAsync();
             var services = new TestServices(db, teacher.Id);
 
-            var result = await services.PlanRequestService.CreateAsync(Request(plan.Id));
+            var result = await services.PurchaseRequestService.CreatePlanRequestAsync(Request(plan.Id));
 
             Assert.Equal(State.pending, result.State);
-            Assert.Equal(plan.Id, result.PlanId);
+            Assert.Equal(plan.Id, result.TargetId);
             Assert.Equal(300, result.Price);
             Assert.StartsWith("/payments/", result.PriceImg);
             Assert.Equal("payments", services.FileStorage.LastFolder);
@@ -45,7 +45,7 @@ namespace Modrsina.Tests
             var services = new TestServices(db, teacher.Id);
 
             await Assert.ThrowsAsync<BadRequestException>(() =>
-                services.PlanRequestService.CreateAsync(Request(plan.Id)));
+                services.PurchaseRequestService.CreatePlanRequestAsync(Request(plan.Id)));
         }
 
         [Fact]
@@ -57,7 +57,7 @@ namespace Modrsina.Tests
             var services = new TestServices(db, teacher.Id);
 
             await Assert.ThrowsAsync<BadRequestException>(() =>
-                services.PlanRequestService.CreateAsync(Request(plan.Id, false)));
+                services.PurchaseRequestService.CreatePlanRequestAsync(Request(plan.Id, false)));
         }
 
         [Fact]
@@ -69,7 +69,7 @@ namespace Modrsina.Tests
             var services = new TestServices(db, student.Id);
 
             await Assert.ThrowsAsync<ForbiddenException>(() =>
-                services.PlanRequestService.CreateAsync(Request(plan.Id)));
+                services.PurchaseRequestService.CreatePlanRequestAsync(Request(plan.Id)));
         }
 
         [Fact]
@@ -81,11 +81,11 @@ namespace Modrsina.Tests
             var plan = await db.AddPlanAsync();
 
             var teacherServices = new TestServices(db, teacher.Id);
-            var created = await teacherServices.PlanRequestService.CreateAsync(
+            var created = await teacherServices.PurchaseRequestService.CreatePlanRequestAsync(
                 Request(plan.Id));
 
             var adminServices = new TestServices(db, admin.Id);
-            var approved = await adminServices.PlanRequestService.ApproveAsync(created.Id);
+            var approved = await adminServices.PurchaseRequestService.ApproveAsync(created.Id);
 
             Assert.Equal(State.Approved, approved.State);
 
@@ -104,13 +104,13 @@ namespace Modrsina.Tests
             var plan = await db.AddPlanAsync("Legacy", 300, null);
 
             var teacherServices = new TestServices(db, teacher.Id);
-            var created = await teacherServices.PlanRequestService.CreateAsync(
+            var created = await teacherServices.PurchaseRequestService.CreatePlanRequestAsync(
                 Request(plan.Id));
 
             var adminServices = new TestServices(db, admin.Id);
 
             await Assert.ThrowsAsync<BadRequestException>(() =>
-                adminServices.PlanRequestService.ApproveAsync(created.Id));
+                adminServices.PurchaseRequestService.ApproveAsync(created.Id));
 
             Assert.Null(await db.TeacherPlans.GetTeacherPlanIdByTeacherId(teacher.Id));
         }
@@ -124,14 +124,14 @@ namespace Modrsina.Tests
             var plan = await db.AddPlanAsync();
 
             var teacherServices = new TestServices(db, teacher.Id);
-            var created = await teacherServices.PlanRequestService.CreateAsync(
+            var created = await teacherServices.PurchaseRequestService.CreatePlanRequestAsync(
                 Request(plan.Id));
 
             var adminServices = new TestServices(db, admin.Id);
-            await adminServices.PlanRequestService.ApproveAsync(created.Id);
+            await adminServices.PurchaseRequestService.ApproveAsync(created.Id);
 
             await Assert.ThrowsAsync<BadRequestException>(() =>
-                adminServices.PlanRequestService.ApproveAsync(created.Id));
+                adminServices.PurchaseRequestService.ApproveAsync(created.Id));
         }
 
         [Fact]
@@ -142,11 +142,11 @@ namespace Modrsina.Tests
             var plan = await db.AddPlanAsync();
 
             var teacherServices = new TestServices(db, teacher.Id);
-            var created = await teacherServices.PlanRequestService.CreateAsync(
+            var created = await teacherServices.PurchaseRequestService.CreatePlanRequestAsync(
                 Request(plan.Id));
 
             await Assert.ThrowsAsync<ForbiddenException>(() =>
-                teacherServices.PlanRequestService.ApproveAsync(created.Id));
+                teacherServices.PurchaseRequestService.ApproveAsync(created.Id));
         }
 
         [Fact]
@@ -160,14 +160,14 @@ namespace Modrsina.Tests
             var teacherServices = new TestServices(db, teacher.Id);
             var adminServices = new TestServices(db, admin.Id);
 
-            var first = await teacherServices.PlanRequestService.CreateAsync(Request(plan.Id));
-            await teacherServices.PlanRequestService.CreateAsync(Request(plan.Id));
+            var first = await teacherServices.PurchaseRequestService.CreatePlanRequestAsync(Request(plan.Id));
+            await teacherServices.PurchaseRequestService.CreatePlanRequestAsync(Request(plan.Id));
 
-            Assert.Equal(2, (await adminServices.PlanRequestService.GetPendingAsync()).Count);
+            Assert.Equal(2, (await adminServices.PurchaseRequestService.GetPendingAsync()).Count);
 
-            await adminServices.PlanRequestService.ApproveAsync(first.Id);
+            await adminServices.PurchaseRequestService.ApproveAsync(first.Id);
 
-            Assert.Single(await adminServices.PlanRequestService.GetPendingAsync());
+            Assert.Single(await adminServices.PurchaseRequestService.GetPendingAsync());
         }
     }
 }

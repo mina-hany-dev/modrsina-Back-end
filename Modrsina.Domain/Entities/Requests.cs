@@ -70,5 +70,14 @@ namespace Modrsina.Domain.Entities
 
             State = State.Approved;
         }
+
+        public void Reject()
+        {
+            if (State != State.pending)
+                throw new InvalidOperationException(
+                    "Only a pending request can be rejected.");
+
+            State = State.NotApprove;
+        }
     }
 }

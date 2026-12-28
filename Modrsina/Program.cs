@@ -124,6 +124,8 @@ namespace Modrsina
             builder.Services.AddScoped<ICodeCourseRepo, CodeCourseRepo>();
             builder.Services.AddScoped<ICourseEnrollmentRepo, CourseEnrollmentRepo>();
             builder.Services.AddScoped<IVedioRepo, VedioRepo>();
+            builder.Services.AddScoped<IAdditionsRepo, AdditionsRepo>();
+            builder.Services.AddScoped<ITeacherAdditionRepo, TeacherAdditionRepo>();
 
             builder.Services.AddScoped<IQuestionRepo, QuestionRepo>();
             builder.Services.AddScoped<IRequestsRepo, RequestsRepo>();
@@ -142,7 +144,8 @@ namespace Modrsina
             builder.Services.AddScoped<IStudentService, StudentService>();
             builder.Services.AddScoped<ITeacherService, TeacherService>();
             builder.Services.AddScoped<IVideoService, VideoService>();
-            builder.Services.AddScoped<IPlanRequestService, PlanRequestService>();
+            builder.Services.AddScoped<IPurchaseRequestService, PurchaseRequestService>();
+            builder.Services.AddScoped<IWalletService, WalletService>();
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 
