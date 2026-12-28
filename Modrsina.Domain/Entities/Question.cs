@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
+using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using Modrsina.Domain.enums;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -20,6 +20,11 @@ namespace Modrsina.Domain.Entities
 
         public int ExamId { get; private set; }
 
+        public bool? CorrectAnswer { get; private set; }
+
+        public ICollection<QuestionOption> Options { get; private set; }
+            = new List<QuestionOption>();
+
         [ForeignKey(nameof(ExamId))]
         public Exam Exam { get; private set; } = null!;
 
@@ -31,10 +36,12 @@ namespace Modrsina.Domain.Entities
         // Factory Method
         public static Question Create(
             string title,
-            string questionExplain,
+            string? questionExplain,
             QuestionType questionType,
             int examId,
-            int QuestionDegree)
+            int QuestionDegree,
+            IEnumerable<QuestionOption>? options = null,
+            bool? correctAnswer = null)
         {
             ValidateTitle(title);
             ValidateQuestionExplain(questionExplain);
@@ -42,13 +49,77 @@ namespace Modrsina.Domain.Entities
             ValidateExamId(examId);
             ValidateDegree(QuestionDegree);
 
-            return new Question
+            var question = new Question
             {
-                Title = title,
-                QuestionExplain = questionExplain,
+                Title = title.Trim(),
+                QuestionExplain = questionExplain?.Trim(),
                 QuestionType = questionType,
                 ExamId = examId,
+                QuestionDegree = QuestionDegree,
+                CorrectAnswer = correctAnswer
             };
+
+            if (options is not null)
+            {
+                foreach (var option in options)
+                {
+                    question.Options.Add(option);
+                }
+            }
+
+            question.ValidateAnswer();
+
+            return question;
+        }
+
+        public QuestionOption AddOption(string text, bool isCorrect = false)
+        {
+            if (QuestionType != QuestionType.MCQ)
+                throw new InvalidOperationException(
+                    "Only an MCQ question can have options.");
+
+            var option = new QuestionOption(text, isCorrect);
+
+            Options.Add(option);
+
+            return option;
+        }
+
+        public void SetCorrectAnswer(bool correctAnswer)
+        {
+            if (QuestionType != QuestionType.TF)
+                throw new InvalidOperationException(
+                    "Only a true/false question has a correct answer.");
+
+            CorrectAnswer = correctAnswer;
+        }
+
+        public void ValidateAnswer()
+        {
+            if (QuestionType == QuestionType.MCQ)
+            {
+                if (Options.Count < 2)
+                    throw new ArgumentException(
+                        "An MCQ question needs at least two options.");
+
+                if (Options.Count(x => x.IsCorrect) != 1)
+                    throw new ArgumentException(
+                        "An MCQ question needs exactly one correct option.");
+
+                if (CorrectAnswer.HasValue)
+                    throw new ArgumentException(
+                        "An MCQ question takes its answer from its options.");
+            }
+            else if (QuestionType == QuestionType.TF)
+            {
+                if (Options.Count > 0)
+                    throw new ArgumentException(
+                        "A true/false question cannot have options.");
+
+                if (!CorrectAnswer.HasValue)
+                    throw new ArgumentException(
+                        "A true/false question needs the correct answer.");
+            }
         }
 
         // Update
@@ -94,7 +165,7 @@ namespace Modrsina.Domain.Entities
                     nameof(title));
         }
 
-        private static void ValidateQuestionExplain(string questionExplain)
+        private static void ValidateQuestionExplain(string? questionExplain)
         {
             if (string.IsNullOrWhiteSpace(questionExplain))
                 throw new ArgumentException(

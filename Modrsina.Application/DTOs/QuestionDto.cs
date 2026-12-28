@@ -17,6 +17,14 @@ namespace Modrsina.Application.DTOs
         public string? QuestionExplain { get; set; } = string.Empty;
         public int QuestionDegree { get; set; }
         public QuestionType QuestionType { get; set; }
+        public bool? CorrectAnswer { get; set; }
+        public List<QuestionOptionDto> Options { get; set; } = new List<QuestionOptionDto>();
+    }
+
+    public class QuestionOptionDto
+    {
+        public string Text { get; set; } = string.Empty;
+        public bool IsCorrect { get; set; }
     }
     public class ReturnQuetion : QuestionDto
     {

@@ -289,6 +289,9 @@ namespace Modrsina.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool?>("CorrectAnswer")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ExamId")
                         .HasColumnType("int");
 
@@ -310,6 +313,31 @@ namespace Modrsina.Infrastructure.Migrations
                     b.HasIndex("ExamId");
 
                     b.ToTable("questions");
+                });
+
+            modelBuilder.Entity("Modrsina.Domain.Entities.QuestionOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("QuestionOptions");
                 });
 
             modelBuilder.Entity("Modrsina.Domain.Entities.Requests", b =>
@@ -729,6 +757,17 @@ namespace Modrsina.Infrastructure.Migrations
                     b.Navigation("Exam");
                 });
 
+            modelBuilder.Entity("Modrsina.Domain.Entities.QuestionOption", b =>
+                {
+                    b.HasOne("Modrsina.Domain.Entities.Question", "Question")
+                        .WithMany("Options")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("Modrsina.Domain.Entities.Requests", b =>
                 {
                     b.HasOne("Modrsina.Domain.Entities.Additions", "Additions")
@@ -865,6 +904,11 @@ namespace Modrsina.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("AcYear");
+                });
+
+            modelBuilder.Entity("Modrsina.Domain.Entities.Question", b =>
+                {
+                    b.Navigation("Options");
                 });
 
             modelBuilder.Entity("Modrsina.Domain.Entities.UserBase", b =>

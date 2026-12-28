@@ -2,6 +2,7 @@ using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
 using Modrsina.Application.Interface;
 using Modrsina.Application.Mappers;
+using Modrsina.Domain.Entities;
 using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 
@@ -54,10 +55,21 @@ namespace Modrsina.Application.Implementation
                 throw new ForbiddenException(
                     "You are not authorized to add a question to this exam.");
 
-            var questions = QuestionMapper.ToEntities(
-                questionRequest.addQuestionDtos,
-                questionRequest.examId
-            );
+            if (questionRequest.addQuestionDtos.Count == 0)
+                throw new BadRequestException("At least one question is required.");
+
+            List<Question> questions;
+
+            try
+            {
+                questions = QuestionMapper.ToEntities(
+                    questionRequest.addQuestionDtos,
+                    questionRequest.examId);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new BadRequestException(ex.Message);
+            }
 
             await _questionRepo.AddQuestionsAsync(questions);
         }

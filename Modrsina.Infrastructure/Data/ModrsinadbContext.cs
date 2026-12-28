@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 
@@ -22,6 +22,7 @@ namespace Modrsina.Infrastructure.Data
         public DbSet<TeacherStudent> TeacherStudents { get; set; }
         public DbSet<UserAffiliate> userAffiliates { get; set; }
         public DbSet<Question> questions { get; set; }
+        public DbSet<QuestionOption> QuestionOptions { get; set; }
         public DbSet<Requests> Requests { get; set; }
         public DbSet<Additions> Additions { get; set; }
         public DbSet<TeacherAddition> TeacherAdditions { get; set; }

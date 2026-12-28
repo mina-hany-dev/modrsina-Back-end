@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Domain.Entities;
 
 namespace Modrsina.Application.Mappers
@@ -12,7 +12,9 @@ namespace Modrsina.Application.Mappers
                 dto.QuestionExplain,
                 dto.QuestionType,
                 examId,
-                dto.QuestionDegree
+                dto.QuestionDegree,
+                dto.Options.Select(x => new QuestionOption(x.Text, x.IsCorrect)),
+                dto.CorrectAnswer
             );
         }
 
