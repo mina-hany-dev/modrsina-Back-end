@@ -26,6 +26,7 @@ namespace Modrsina.Tests
         public IExam Exams { get; }
         public IQuestionRepo Questions { get; }
         public IRequestsRepo Requests { get; }
+        public IExamAttemptRepo ExamAttempts { get; }
 
         public TestDatabase()
         {
@@ -51,6 +52,7 @@ namespace Modrsina.Tests
             Exams = new ExamRepo(Context);
             Questions = new QuestionRepo(Context);
             Requests = new RequestsRepo(Context);
+            ExamAttempts = new ExamAttemptRepo(Context);
             UnitOfWork = new UnitOfWork(Context, Users);
         }
 
@@ -205,7 +207,7 @@ namespace Modrsina.Tests
 
         public string GenerateRefreshToken()
         {
-            return "refresh-token";
+            return $"refresh-{Guid.NewGuid():N}";
         }
 
         public string HashRefreshToken(string refreshToken)

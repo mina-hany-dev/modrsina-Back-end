@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
@@ -49,6 +49,15 @@ namespace Modrsina.Infrastructure.Repositories
             _context.questions.Remove(question);
             await _context.SaveChangesAsync();
         }
+        public async Task<List<Question>> GetByExamIdAsync(int examId)
+        {
+            return await _context.questions
+                .Include(x => x.Options)
+                .Where(x => x.ExamId == examId)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+        }
+
         public async Task AddQuestionsAsync(List<Question> questions)
         {
             await _context.questions.AddRangeAsync(questions);

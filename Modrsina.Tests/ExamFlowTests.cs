@@ -30,6 +30,31 @@ namespace Modrsina.Tests
         }
 
         [Fact]
+        public async Task AddExam_SavesTheExam()
+        {
+            await using var db = new TestDatabase();
+            var owner = await db.AddTeacherAsync();
+
+            var course = Course.Create("Math", "Primary math", owner.Id, 100, Level.Primary);
+            await db.Courses.AddCourseAsync(course);
+            await db.Context.SaveChangesAsync();
+
+            var services = new TestServices(db, owner.Id);
+
+            await services.ExamService.AddAsync(new AddExamDto
+            {
+                Title = "Quiz 1",
+                Description = "First quiz",
+                DurationInMinutes = 30,
+                CourseId = course.Id
+            });
+
+            var exam = Assert.Single(db.Context.Exam);
+            Assert.Equal("Quiz 1", exam.Title);
+            Assert.Equal(30, exam.DurationInMinutes);
+        }
+
+        [Fact]
         public async Task AddQuestion_RejectsExamOfAnotherTeacher()
         {
             await using var db = new TestDatabase();

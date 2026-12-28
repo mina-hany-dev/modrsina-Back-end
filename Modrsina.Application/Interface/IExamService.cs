@@ -1,9 +1,4 @@
-﻿using Modrsina.Application.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Modrsina.Application.DTOs;
 
 namespace Modrsina.Application.Interface
 {
@@ -11,5 +6,9 @@ namespace Modrsina.Application.Interface
     {
         Task AddAsync(AddExamDto examDto);
         Task AddQuestionToExam(QuestionRequest questionRequest);
+        Task<ExamForStudentDto> GetExamForStudentAsync(int examId);
+        Task<ExamResultDto> SubmitAsync(int examId, SubmitExamDto dto);
+        Task<List<ExamResultDto>> GetMyAttemptsAsync(int examId);
+        Task<ExamReviewDto> GetReviewAsync(int attemptId);
     }
 }

@@ -102,6 +102,7 @@ namespace Modrsina
             builder.Services.AddScoped<ITeacherStudent, TeacherStudentRepo>();
             builder.Services.AddScoped<IUserAffiliate, AffiliateUserRepo>();
             builder.Services.AddScoped<IExam, ExamRepo>();
+            builder.Services.AddScoped<IExamAttemptRepo, ExamAttemptRepo>();
 
             builder.Services.AddScoped<IQuestionRepo, QuestionRepo>();
             builder.Services.AddScoped<IRequestsRepo, RequestsRepo>();

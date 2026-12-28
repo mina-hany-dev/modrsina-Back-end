@@ -70,7 +70,11 @@ namespace Modrsina.Tests
                 db.Questions,
                 Jwt,
                 db.Exams,
-                db.Courses);
+                db.Courses,
+                db.UnitOfWork,
+                db.Users,
+                db.TeacherStudents,
+                db.ExamAttempts);
 
             StudentService = new StudentService(
                 db.UnitOfWork,

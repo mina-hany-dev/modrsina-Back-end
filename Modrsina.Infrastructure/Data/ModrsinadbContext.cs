@@ -23,6 +23,8 @@ namespace Modrsina.Infrastructure.Data
         public DbSet<UserAffiliate> userAffiliates { get; set; }
         public DbSet<Question> questions { get; set; }
         public DbSet<QuestionOption> QuestionOptions { get; set; }
+        public DbSet<ExamAttempt> ExamAttempts { get; set; }
+        public DbSet<StudentAnswer> StudentAnswers { get; set; }
         public DbSet<Requests> Requests { get; set; }
         public DbSet<Additions> Additions { get; set; }
         public DbSet<TeacherAddition> TeacherAdditions { get; set; }

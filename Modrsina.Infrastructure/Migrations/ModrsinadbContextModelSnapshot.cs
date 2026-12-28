@@ -143,6 +143,44 @@ namespace Modrsina.Infrastructure.Migrations
                     b.ToTable("Courses");
                 });
 
+            modelBuilder.Entity("Modrsina.Domain.Entities.ExamAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsGraded")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TotalMarks")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("ExamAttempts");
+                });
+
             modelBuilder.Entity("Modrsina.Domain.Entities.Modrsina.Domain.Entities.Exam", b =>
                 {
                     b.Property<int>("Id")
@@ -385,6 +423,41 @@ namespace Modrsina.Infrastructure.Migrations
                     b.HasIndex("TeacherPlanId");
 
                     b.ToTable("Requests");
+                });
+
+            modelBuilder.Entity("Modrsina.Domain.Entities.StudentAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AwardedDegree")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SelectedOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("TrueFalseAnswer")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttemptId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("StudentAnswers");
                 });
 
             modelBuilder.Entity("Modrsina.Domain.Entities.TeacherAddition", b =>
@@ -724,6 +797,25 @@ namespace Modrsina.Infrastructure.Migrations
                     b.Navigation("Teacher");
                 });
 
+            modelBuilder.Entity("Modrsina.Domain.Entities.ExamAttempt", b =>
+                {
+                    b.HasOne("Modrsina.Domain.Entities.Modrsina.Domain.Entities.Exam", "Exam")
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Modrsina.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("Modrsina.Domain.Entities.Modrsina.Domain.Entities.Exam", b =>
                 {
                     b.HasOne("Modrsina.Domain.Entities.Course", "Course")
@@ -787,6 +879,25 @@ namespace Modrsina.Infrastructure.Migrations
                     b.Navigation("Plan");
 
                     b.Navigation("TeacherPlan");
+                });
+
+            modelBuilder.Entity("Modrsina.Domain.Entities.StudentAnswer", b =>
+                {
+                    b.HasOne("Modrsina.Domain.Entities.ExamAttempt", "Attempt")
+                        .WithMany("Answers")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Modrsina.Domain.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attempt");
+
+                    b.Navigation("Question");
                 });
 
             modelBuilder.Entity("Modrsina.Domain.Entities.TeacherAddition", b =>
@@ -904,6 +1015,11 @@ namespace Modrsina.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("AcYear");
+                });
+
+            modelBuilder.Entity("Modrsina.Domain.Entities.ExamAttempt", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("Modrsina.Domain.Entities.Question", b =>

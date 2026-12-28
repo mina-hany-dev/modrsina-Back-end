@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.Entities;
+using Modrsina.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,5 +15,6 @@ namespace Modrsina.Domain.Interfaces
         Task UpdateAsync(Question question);
         Task DeleteAsync(int id);
         Task AddQuestionsAsync(List<Question> questions);
+        Task<List<Question>> GetByExamIdAsync(int examId);
     }
 }
