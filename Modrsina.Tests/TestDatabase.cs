@@ -27,6 +27,9 @@ namespace Modrsina.Tests
         public IQuestionRepo Questions { get; }
         public IRequestsRepo Requests { get; }
         public IExamAttemptRepo ExamAttempts { get; }
+        public ICodeCourseRepo CourseCodes { get; }
+        public ICourseEnrollmentRepo CourseEnrollments { get; }
+        public IVedioRepo Vedios { get; }
 
         public TestDatabase()
         {
@@ -53,6 +56,9 @@ namespace Modrsina.Tests
             Questions = new QuestionRepo(Context);
             Requests = new RequestsRepo(Context);
             ExamAttempts = new ExamAttemptRepo(Context);
+            CourseCodes = new CodeCourseRepo(Context);
+            CourseEnrollments = new CourseEnrollmentRepo(Context);
+            Vedios = new VedioRepo(Context);
             UnitOfWork = new UnitOfWork(Context, Users);
         }
 

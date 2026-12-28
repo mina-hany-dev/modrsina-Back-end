@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
@@ -20,26 +20,31 @@ namespace Modrsina.Controllers
             return Ok("Done");
         }
 
-        [Authorize]
+        [Authorize(Roles = "Teacher")]
         [HttpPut]
-        public async Task<IActionResult> updateCourse()
+        public async Task<IActionResult> UpdateCourse([FromBody] UpdateCourseDto dto)
         {
-            return Ok();
+            var result = await _courseService.UpdateAsync(dto);
+            return Ok(result);
         }
 
-        [Authorize]
-        [HttpDelete]
-        public async Task<IActionResult> DeleteCourse()
+        [Authorize(Roles = "Teacher")]
+        [HttpDelete("{publicId:guid}")]
+        public async Task<IActionResult> DeleteCourse(Guid publicId)
         {
-            return Ok();
+            await _courseService.DeleteAsync(publicId);
+            return NoContent();
         }
+
         // Student Actions 
-        [Authorize]
-        [HttpPost]
-        public async Task <IActionResult> BuyCourse()
+        [Authorize(Roles = "Student")]
+        [HttpGet("my-courses")]
+        public async Task<IActionResult> GetMyCourses()
         {
-            return Ok();
+            var result = await _courseService.GetEnrolledCoursesAsync();
+            return Ok(result);
         }
+
         // Both Actions
     }
 }

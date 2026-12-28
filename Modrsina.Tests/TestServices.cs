@@ -15,6 +15,7 @@ namespace Modrsina.Tests
         public UserService UserService { get; }
         public TeacherDashboardService TeacherDashboardService { get; }
         public CourseService CourseService { get; }
+        public CodeCourseService CodeCourseService { get; }
         public ExamService ExamService { get; }
         public StudentService StudentService { get; }
         public TeacherService TeacherService { get; }
@@ -64,7 +65,17 @@ namespace Modrsina.Tests
                 Jwt,
                 db.Courses,
                 db.UnitOfWork,
-                db.TeacherLevels);
+                db.TeacherLevels,
+                db.Exams,
+                db.CourseEnrollments);
+
+            CodeCourseService = new CodeCourseService(
+                db.CourseCodes,
+                db.Courses,
+                db.CourseEnrollments,
+                db.Users,
+                Jwt,
+                db.UnitOfWork);
 
             ExamService = new ExamService(
                 db.Questions,
@@ -99,7 +110,13 @@ namespace Modrsina.Tests
             FileStorage = new FakeFileStorageService();
             BunnyStream = new FakeBunnyStreamService();
 
-            VideoService = new VideoService(BunnyStream);
+            VideoService = new VideoService(
+                BunnyStream,
+                db.Vedios,
+                db.CourseEnrollments,
+                db.Users,
+                Jwt,
+                db.UnitOfWork);
 
             PlanRequestService = new PlanRequestService(
                 Jwt,

@@ -88,6 +88,24 @@ namespace Modrsina
                             PermitLimit = 10,
                             Window = TimeSpan.FromMinutes(15)
                         }));
+
+                options.AddPolicy("login", context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(5)
+                        }));
+
+                options.AddPolicy("register", context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 5,
+                            Window = TimeSpan.FromHours(1)
+                        }));
             });
 
             // Dependency Injection
@@ -103,6 +121,9 @@ namespace Modrsina
             builder.Services.AddScoped<IUserAffiliate, AffiliateUserRepo>();
             builder.Services.AddScoped<IExam, ExamRepo>();
             builder.Services.AddScoped<IExamAttemptRepo, ExamAttemptRepo>();
+            builder.Services.AddScoped<ICodeCourseRepo, CodeCourseRepo>();
+            builder.Services.AddScoped<ICourseEnrollmentRepo, CourseEnrollmentRepo>();
+            builder.Services.AddScoped<IVedioRepo, VedioRepo>();
 
             builder.Services.AddScoped<IQuestionRepo, QuestionRepo>();
             builder.Services.AddScoped<IRequestsRepo, RequestsRepo>();
@@ -116,6 +137,7 @@ namespace Modrsina
             builder.Services.AddScoped<IAccountService, AccountService>();
             builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
             builder.Services.AddScoped<ICourseService, CourseService>();
+            builder.Services.AddScoped<ICodeCourseService, CodeCourseService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IStudentService, StudentService>();
             builder.Services.AddScoped<ITeacherService, TeacherService>();

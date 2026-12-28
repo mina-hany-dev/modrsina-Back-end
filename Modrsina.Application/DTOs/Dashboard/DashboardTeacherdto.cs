@@ -17,6 +17,7 @@ namespace Modrsina.Application.DTOs.Dashboard
     }
     public class WalletDataDto
     {
+        public decimal Wallet { get; set; }
         public List<AddedUserByAffiliateDto> addedUserByAffiliateDtos { get; set; } = new List<AddedUserByAffiliateDto>();
     }
 }

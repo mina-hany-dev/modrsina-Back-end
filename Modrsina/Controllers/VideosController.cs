@@ -24,5 +24,14 @@ namespace Modrsina.Presentation.Controllers
 
             return Ok(result);
         }
+
+        [Authorize(Roles = "Student")]
+        [HttpGet("{publicId:guid}/watch")]
+        public async Task<IActionResult> Watch(Guid publicId)
+        {
+            var result = await _videoService.GetForStudentAsync(publicId);
+
+            return Ok(result);
+        }
     }
 }

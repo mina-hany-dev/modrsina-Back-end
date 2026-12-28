@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
 using Modrsina.Application.Interface.DashboardInterfaces;
@@ -23,6 +24,7 @@ namespace Modrsina.Controllers
             _studentService = studentService;
         }
 
+        [EnableRateLimiting("register")]
         [HttpPost("register/student")]
         public async Task<IActionResult> RegisterStudent(
      [FromBody] RegisterStudentDto dto)
@@ -33,6 +35,7 @@ namespace Modrsina.Controllers
             return Ok("Created");
         }
 
+        [EnableRateLimiting("register")]
         [HttpPost("register/teacher")]
         public async Task<IActionResult> RegisterTeacher(
             [FromBody] RegisterTeacherDto dto)
@@ -50,8 +53,8 @@ namespace Modrsina.Controllers
             return Ok(result);
         }
 
+        [EnableRateLimiting("login")]
         [HttpPost("login")]
-        //[ServiceFilter(typeof(UserAccessFilter))]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
             var result = await _accountService.LoginAsync(dto);

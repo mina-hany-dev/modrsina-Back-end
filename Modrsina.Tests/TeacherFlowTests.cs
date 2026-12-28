@@ -275,6 +275,23 @@ namespace Modrsina.Tests
         }
 
         [Fact]
+        public async Task Wallet_ReturnsTeacherBalance()
+        {
+            await using var db = new TestDatabase();
+            var teacher = await db.AddTeacherAsync();
+
+            teacher.IncreaseWallet(250);
+            await db.Context.SaveChangesAsync();
+
+            var services = new TestServices(db, teacher.Id);
+
+            var wallet = await services.TeacherDashboardService.GetWalletData();
+
+            Assert.Equal(250, wallet.Wallet);
+            Assert.Empty(wallet.addedUserByAffiliateDtos);
+        }
+
+        [Fact]
         public async Task GetMyStudents_IsEmpty_ForNewTeacher()
         {
             await using var db = new TestDatabase();

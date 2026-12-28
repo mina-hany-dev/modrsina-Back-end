@@ -25,6 +25,8 @@ namespace Modrsina.Infrastructure.Data
         public DbSet<QuestionOption> QuestionOptions { get; set; }
         public DbSet<ExamAttempt> ExamAttempts { get; set; }
         public DbSet<StudentAnswer> StudentAnswers { get; set; }
+        public DbSet<CodeCourse> CourseCodes { get; set; }
+        public DbSet<CourseEnrollment> CourseEnrollments { get; set; }
         public DbSet<Requests> Requests { get; set; }
         public DbSet<Additions> Additions { get; set; }
         public DbSet<TeacherAddition> TeacherAdditions { get; set; }
@@ -63,6 +65,12 @@ namespace Modrsina.Infrastructure.Data
                 .HasOne(x => x.Question)
                 .WithMany()
                 .HasForeignKey(x => x.QuestionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CourseEnrollment>()
+                .HasOne(x => x.Student)
+                .WithMany()
+                .HasForeignKey(x => x.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

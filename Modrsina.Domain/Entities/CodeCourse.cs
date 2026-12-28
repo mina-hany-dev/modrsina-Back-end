@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -18,6 +18,8 @@ namespace Modrsina.Domain.Entities
         public bool Used { get; private set; }
 
         public DateTime? UsedAt { get; private set; }
+
+        public int? UsedByStudentId { get; private set; }
 
         [ForeignKey(nameof(CourseId))]
         public Course Course { get; private set; } = null!;
@@ -46,7 +48,7 @@ namespace Modrsina.Domain.Entities
         }
 
         // Business Rules
-        public void Use()
+        public void Redeem(int studentId)
         {
             if (!IsActive)
             {
@@ -60,8 +62,14 @@ namespace Modrsina.Domain.Entities
                     "This code has already been used.");
             }
 
+            if (studentId <= 0)
+                throw new ArgumentException(
+                    "Invalid student ID.",
+                    nameof(studentId));
+
             Used = true;
             UsedAt = DateTime.UtcNow;
+            UsedByStudentId = studentId;
         }
 
         public void Deactivate()

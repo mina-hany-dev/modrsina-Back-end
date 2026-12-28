@@ -2,15 +2,20 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
+using Modrsina.Application.Interface.DashboardInterfaces;
 
 namespace Modrsina.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class TeacherController(ITeacherService teacherService, ICourseService courseService) : ControllerBase
+    public class TeacherController(
+        ITeacherService teacherService,
+        ICourseService courseService,
+        ITeacherDashboardService teacherDashboardService) : ControllerBase
     {
         private readonly ITeacherService _teacherService = teacherService;
         private readonly ICourseService _courseService = courseService;
+        private readonly ITeacherDashboardService _teacherDashboardService = teacherDashboardService;
 
         [Authorize(Roles = "Teacher")]
         [ServiceFilter(typeof(UserAccessFilter))]
@@ -28,6 +33,15 @@ namespace Modrsina.Controllers
         {
             var courses = await _courseService.GetMyCoursesAsync();
             return Ok(courses);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpGet("wallet")]
+        public async Task<IActionResult> GetWallet()
+        {
+            var wallet = await _teacherDashboardService.GetWalletData();
+            return Ok(wallet);
         }
 
         [Authorize(Roles = "Teacher")]

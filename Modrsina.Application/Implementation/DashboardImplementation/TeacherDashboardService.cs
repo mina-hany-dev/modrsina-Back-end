@@ -102,6 +102,7 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
 
             return new WalletDataDto
             {
+                Wallet = teacherDto.Wallet,
                 addedUserByAffiliateDtos = addedUsers
             };
         }

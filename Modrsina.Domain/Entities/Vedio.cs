@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -34,6 +34,8 @@ namespace Modrsina.Domain.Entities
             public int Order { get; private set; }
 
             public bool IsActive { get; private set; }
+
+            public int Views { get; private set; }
 
             public DateTime CreatedAt { get; private set; }
 
@@ -79,6 +81,7 @@ namespace Modrsina.Domain.Entities
                 Order = order;
                 CourseId = courseId;
                 IsActive = true;
+                Views = 0;
                 CreatedAt = DateTime.UtcNow;
             }
 
@@ -123,6 +126,11 @@ namespace Modrsina.Domain.Entities
             {
                 IsActive = false;
                 UpdatedAt = DateTime.UtcNow;
+            }
+
+            public void IncreaseViews()
+            {
+                Views++;
             }
         }
     }

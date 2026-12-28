@@ -1,4 +1,4 @@
-﻿
+
 using Modrsina.Domain.enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -35,6 +35,12 @@ namespace Modrsina.Domain.Entities
         public void IncreaseCountOfCourses()
         {
             CountOfCourses++;
+        }
+
+        public void DecreaseCountOfCourses()
+        {
+            if (CountOfCourses > 0)
+                CountOfCourses--;
         }
 
         private void SetLevel(Level level)

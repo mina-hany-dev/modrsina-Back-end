@@ -38,7 +38,12 @@ namespace Modrsina.Tests
             var services = new TestServices(db, teacher.Id);
 
             var failing = new Modrsina.Application.Implementation.VideoService(
-                new FakeBunnyStreamService(true));
+                new FakeBunnyStreamService(true),
+                db.Vedios,
+                db.CourseEnrollments,
+                db.Users,
+                services.Jwt,
+                db.UnitOfWork);
 
             await Assert.ThrowsAsync<BadGatewayException>(() =>
                 failing.UploadAsync(new FakeImageFile("lesson.mp4", "video/mp4")));

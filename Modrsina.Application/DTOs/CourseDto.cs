@@ -20,6 +20,29 @@ namespace Modrsina.Application.DTOs
         public string? ImgPath { get; set; }
         public decimal price { get; set; }
     }
+    public class UpdateCourseDto
+    {
+        public Guid PublicId { get; set; }
+        public string Title { get; set; } = null!;
+        public string Description { get; set; } = null!;
+        public decimal price { get; set; }
+    }
+
+    public class CourseCodeDto
+    {
+        public int Id { get; set; }
+        public string Code { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+        public bool Used { get; set; }
+        public DateTime? UsedAt { get; set; }
+    }
+
+    public class CreateCourseCodesDto
+    {
+        public Guid CoursePublicId { get; set; }
+        public int Count { get; set; }
+    }
+
     public class AddCourseDto
     {
         public string Title { get; set; } = null!;
