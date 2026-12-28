@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Modrsina.Adapters;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
+using Modrsina.Models;
 
 namespace Modrsina.Controllers
 {
@@ -32,14 +33,14 @@ namespace Modrsina.Controllers
         // Teacher Actions
         [HttpPost("/Request")]
         [Authorize(Roles = "Teacher")]
-        public async Task<IActionResult> BuyRequest(
-            [FromForm] int PlanId,
-            [FromForm] IFormFile? PriceImg)
+        public async Task<IActionResult> BuyRequest([FromForm] CreatePlanRequestForm form)
         {
             var result = await _planRequestService.CreateAsync(new CreatePlanRequestDto
             {
-                PlanId = PlanId,
-                PriceImg = PriceImg is null ? null : new FormFileAdapter(PriceImg)
+                PlanId = form.PlanId,
+                PriceImg = form.PriceImg is null
+                    ? null
+                    : new FormFileAdapter(form.PriceImg)
             });
 
             return Ok(result);

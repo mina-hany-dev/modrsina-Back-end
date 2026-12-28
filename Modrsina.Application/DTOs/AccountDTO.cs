@@ -1,4 +1,3 @@
-﻿using Modrsina.Application.Interface;
 using Modrsina.Domain.enums;
 namespace Modrsina.Application.DTOs
 {
@@ -33,7 +32,6 @@ namespace Modrsina.Application.DTOs
     public class FirstLoginDto
     {
         public List<TeacherLevelsdto> TeacherLevels { get; set; } = new List<TeacherLevelsdto>();
-        public IImageFile Img {  get; set; }
     }
     public class TeacherLevelsdto
     {

@@ -1,4 +1,3 @@
-using Modrsina.Application.Interface;
 using Modrsina.Domain.enums;
 using System;
 using System.Collections.Generic;
@@ -49,6 +48,5 @@ namespace Modrsina.Application.DTOs
         public string Description { get; set; } = null!;
         public decimal price { get; set; }
         public Level? Level { get; set; }
-        public IImageFile? Img { get; set; }
     }
 }
