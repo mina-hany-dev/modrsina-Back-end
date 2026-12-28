@@ -1,4 +1,4 @@
-using Modrsina.Application.DTOs;
+﻿using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
 using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
@@ -12,9 +12,9 @@ namespace Modrsina.Application.Implementation
         IUserRepo userRepo,
         IRequestsRepo requestsRepo,
         IPlan planRepo,
-        ICourse courseRepo,
+        IAdditionsRepo additionsRepo,
         ITeacherPlan teacherPlanRepo,
-        ICourseEnrollmentRepo enrollmentRepo,
+        ITeacherAdditionRepo teacherAdditionRepo,
         IFileStorageService fileStorageService,
         IUnitOfWork unitOfWork) : IPurchaseRequestService
     {
@@ -24,9 +24,9 @@ namespace Modrsina.Application.Implementation
         private readonly IUserRepo _userRepo = userRepo;
         private readonly IRequestsRepo _requestsRepo = requestsRepo;
         private readonly IPlan _planRepo = planRepo;
-        private readonly ICourse _courseRepo = courseRepo;
+        private readonly IAdditionsRepo _additionsRepo = additionsRepo;
         private readonly ITeacherPlan _teacherPlanRepo = teacherPlanRepo;
-        private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
+        private readonly ITeacherAdditionRepo _teacherAdditionRepo = teacherAdditionRepo;
         private readonly IFileStorageService _fileStorageService = fileStorageService;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
@@ -57,39 +57,27 @@ namespace Modrsina.Application.Implementation
             return ToDto(request, plan.Title, plan.Price);
         }
 
-        public async Task<PurchaseRequestDto> CreateCourseRequestAsync(CreateCoursePurchaseDto dto)
+        public async Task<PurchaseRequestDto> CreateAdditionRequestAsync(CreateAdditionRequestDto dto)
         {
-            var student = await GetCurrentStudentAsync();
+            var teacher = await GetCurrentTeacherAsync();
 
-            var courseId = await _courseRepo
-                .GetCourseIdByPublicIdAsync(dto.CoursePublicId);
+            var addition = await _additionsRepo.GetByIdAsync(dto.AdditionId);
 
-            if (courseId is null)
-                throw new NotFoundException("Course not found.");
-
-            var course = await _courseRepo.GetCourseByIdAsync(courseId.Value);
-
-            if (course is null)
-                throw new NotFoundException("Course not found.");
-
-            if (course.IsBlocked || course.Closed)
-                throw new BadRequestException("This course is not available.");
-
-            if (await _enrollmentRepo.ExistsAsync(course.Id, student.Id))
-                throw new ConflictException("You are already enrolled in this course.");
+            if (addition is null)
+                throw new NotFoundException("Addition not found.");
 
             var priceImgPath = await SavePaymentProofAsync(dto.PriceImg);
 
             var request = new Requests(
-                student.Id,
+                teacher.Id,
                 priceImgPath,
-                course.Id,
-                RequestsTypes.BuyCourse);
+                addition.Id,
+                RequestsTypes.BuyAdditionThing);
 
             await _requestsRepo.AddAsync(request);
             await _unitOfWork.SaveChangesAsync();
 
-            return ToDto(request, course.Title, course.Price);
+            return ToDto(request, DescribeAddition(addition), addition.Price);
         }
 
         public async Task<List<PurchaseRequestDto>> GetPendingAsync()
@@ -192,23 +180,33 @@ namespace Modrsina.Application.Implementation
                     return (plan.Title, plan.Price);
                 }
 
-                case RequestsTypes.BuyCourse:
+                case RequestsTypes.BuyAdditionThing:
                 {
-                    var course = await _courseRepo.GetCourseByIdAsync(request.ThingBuyId);
+                    var addition = await _additionsRepo.GetByIdAsync(request.ThingBuyId);
 
-                    if (course is null)
-                        throw new NotFoundException("Course not found.");
+                    if (addition is null)
+                        throw new NotFoundException("Addition not found.");
 
-                    var alreadyEnrolled = await _enrollmentRepo
-                        .ExistsAsync(course.Id, request.UserId);
+                    var teacherPlan = await _teacherPlanRepo
+                        .GetTeacherPlanIdByTeacherId(request.UserId);
 
-                    if (!alreadyEnrolled)
-                    {
-                        await _enrollmentRepo.AddAsync(
-                            CourseEnrollment.Create(course.Id, request.UserId));
-                    }
+                    if (teacherPlan is null)
+                        throw new BadRequestException("Teacher has no active plan.");
 
-                    return (course.Title, course.Price);
+                    if (addition.AdditionType == AdditionType.Space)
+                        teacherPlan.IncreaseSpace(addition.Count);
+                    else
+                        teacherPlan.IncreaseStudentLimit(addition.Count);
+
+                    var teacherAddition = new TeacherAddition(
+                        teacherPlan.Id,
+                        addition.Id,
+                        addition.Count,
+                        addition.Price);
+
+                    await _teacherAdditionRepo.AddAsync(teacherAddition);
+
+                    return (DescribeAddition(addition), addition.Price);
                 }
 
                 default:
@@ -227,10 +225,12 @@ namespace Modrsina.Application.Implementation
                     return plan is null ? null : (plan.Title, plan.Price);
                 }
 
-                case RequestsTypes.BuyCourse:
+                case RequestsTypes.BuyAdditionThing:
                 {
-                    var course = await _courseRepo.GetCourseByIdAsync(request.ThingBuyId);
-                    return course is null ? null : (course.Title, course.Price);
+                    var addition = await _additionsRepo.GetByIdAsync(request.ThingBuyId);
+                    return addition is null
+                        ? null
+                        : (DescribeAddition(addition), addition.Price);
                 }
 
                 default:
@@ -259,6 +259,11 @@ namespace Modrsina.Application.Implementation
             return await _fileStorageService.SaveAsync(priceImg, PaymentFolder);
         }
 
+        private static string DescribeAddition(Additions addition)
+        {
+            return $"{addition.Count} {addition.AdditionType}";
+        }
+
         private async Task<Teacher> GetCurrentTeacherAsync()
         {
             var userId = _jwtTokenService.GetIdByJwt();
@@ -269,18 +274,6 @@ namespace Modrsina.Application.Implementation
                 throw new ForbiddenException("Teacher account required.");
 
             return teacher;
-        }
-
-        private async Task<Student> GetCurrentStudentAsync()
-        {
-            var userId = _jwtTokenService.GetIdByJwt();
-
-            var user = await _userRepo.GetByIdAsync(userId);
-
-            if (user is not Student student)
-                throw new ForbiddenException("Student account required.");
-
-            return student;
         }
 
         private async Task GetCurrentAdminAsync()

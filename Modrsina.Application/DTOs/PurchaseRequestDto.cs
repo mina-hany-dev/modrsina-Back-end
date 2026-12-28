@@ -1,4 +1,4 @@
-using Modrsina.Application.Interface;
+﻿using Modrsina.Application.Interface;
 using Modrsina.Domain.enums;
 
 namespace Modrsina.Application.DTOs
@@ -9,10 +9,17 @@ namespace Modrsina.Application.DTOs
         public IImageFile? PriceImg { get; set; }
     }
 
-    public class CreateCoursePurchaseDto
+    public class CreateAdditionRequestDto
     {
-        public Guid CoursePublicId { get; set; }
+        public int AdditionId { get; set; }
         public IImageFile? PriceImg { get; set; }
+    }
+
+    public class AddAdditionDto
+    {
+        public int Count { get; set; }
+        public decimal Price { get; set; }
+        public AdditionType AdditionType { get; set; }
     }
 
     public class PurchaseRequestDto

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +11,5 @@ namespace Modrsina.Domain.enums
         UpgradePlan = 1,
         RenewTheSamePlan = 2,
         BuyAdditionThing = 3,
-        BuyCourse = 4,
     }
 }

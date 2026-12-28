@@ -1,4 +1,4 @@
-using Modrsina.Domain.Entities;
+﻿using Modrsina.Domain.Entities;
 
 namespace Modrsina.Domain.Interfaces
 {
@@ -7,5 +7,7 @@ namespace Modrsina.Domain.Interfaces
         Task<Additions?> GetByIdAsync(int id);
 
         Task<List<Additions>> GetAllAsync();
+
+        Task AddAsync(Additions addition);
     }
 }

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -18,6 +18,11 @@ namespace Modrsina.Infrastructure.Repositories
         {
             return await _context.Additions
                 .FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task AddAsync(Additions addition)
+        {
+            await _context.Additions.AddAsync(addition);
         }
 
         public async Task<List<Additions>> GetAllAsync()

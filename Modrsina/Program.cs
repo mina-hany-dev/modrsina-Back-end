@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -146,6 +146,7 @@ namespace Modrsina
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IPurchaseRequestService, PurchaseRequestService>();
             builder.Services.AddScoped<IWalletService, WalletService>();
+            builder.Services.AddScoped<IAdditionService, AdditionService>();
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 

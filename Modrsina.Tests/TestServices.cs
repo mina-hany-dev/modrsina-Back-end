@@ -1,4 +1,4 @@
-using Modrsina.Application.Implementation;
+﻿using Modrsina.Application.Implementation;
 using Modrsina.Application.Implementation.DashboardImplementation;
 using Modrsina.Infrastructure.ServiceImplementation;
 
@@ -25,6 +25,7 @@ namespace Modrsina.Tests
         public VideoService VideoService { get; }
         public PurchaseRequestService PurchaseRequestService { get; }
         public WalletService WalletService { get; }
+        public AdditionService AdditionService { get; }
 
         public TestServices(TestDatabase db, int userId)
         {
@@ -124,10 +125,16 @@ namespace Modrsina.Tests
                 db.Users,
                 db.Requests,
                 db.PlanRepository,
-                db.Courses,
+                db.Additions,
                 db.TeacherPlans,
-                db.CourseEnrollments,
+                db.TeacherAdditions,
                 FileStorage,
+                db.UnitOfWork);
+
+            AdditionService = new AdditionService(
+                Jwt,
+                db.Users,
+                db.Additions,
                 db.UnitOfWork);
 
             WalletService = new WalletService(

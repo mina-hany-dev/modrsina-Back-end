@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Adapters;
 using Modrsina.Application.DTOs;
@@ -46,6 +46,21 @@ namespace Modrsina.Controllers
             var result = await _purchaseRequestService.CreatePlanRequestAsync(new CreatePlanRequestDto
             {
                 PlanId = form.PlanId,
+                PriceImg = form.PriceImg is null
+                    ? null
+                    : new FormFileAdapter(form.PriceImg)
+            });
+
+            return Ok(result);
+        }
+
+        [HttpPost("/Request/addition")]
+        [Authorize(Roles = "Teacher")]
+        public async Task<IActionResult> BuyAdditionRequest([FromForm] CreateAdditionRequestForm form)
+        {
+            var result = await _purchaseRequestService.CreateAdditionRequestAsync(new CreateAdditionRequestDto
+            {
+                AdditionId = form.AdditionId,
                 PriceImg = form.PriceImg is null
                     ? null
                     : new FormFileAdapter(form.PriceImg)
