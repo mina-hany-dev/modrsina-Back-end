@@ -1,0 +1,92 @@
+using Modrsina.Application.Implementation;
+using Modrsina.Application.Implementation.DashboardImplementation;
+using Modrsina.Infrastructure.ServiceImplementation;
+
+namespace Modrsina.Tests
+{
+    public sealed class TestServices
+    {
+        public TestDatabase Db { get; }
+        public FakeJwtTokenService Jwt { get; }
+        public TeacherCodeService TeacherCodeService { get; }
+        public AffliateService AffiliateService { get; }
+        public AccountService AccountService { get; }
+        public TeacherPlanService TeacherPlanService { get; }
+        public UserService UserService { get; }
+        public TeacherDashboardService TeacherDashboardService { get; }
+        public CourseService CourseService { get; }
+        public ExamService ExamService { get; }
+        public StudentService StudentService { get; }
+        public TeacherService TeacherService { get; }
+        public UserAccessService UserAccessService { get; }
+
+        public TestServices(TestDatabase db, int userId)
+        {
+            Db = db;
+            Jwt = new FakeJwtTokenService(userId);
+
+            TeacherCodeService = new TeacherCodeService(db.TeacherCodes, db.UnitOfWork);
+            AffiliateService = new AffliateService(
+                db.Affiliates,
+                db.Users,
+                db.UnitOfWork,
+                db.UserAffiliates);
+
+            AccountService = new AccountService(
+                db.UnitOfWork,
+                new PasswordHasher(),
+                Jwt,
+                db.Users,
+                db.TeacherLevels,
+                db.TeacherPlans,
+                db.PlanRepository,
+                TeacherCodeService,
+                AffiliateService);
+
+            TeacherPlanService = new TeacherPlanService(Jwt, db.TeacherPlans);
+            UserService = new UserService(db.Users, Jwt);
+
+            TeacherDashboardService = new TeacherDashboardService(
+                db.TeacherLevels,
+                db.Affiliates,
+                db.Users,
+                db.TeacherCodes,
+                UserService,
+                TeacherPlanService,
+                db.UserAffiliates);
+
+            CourseService = new CourseService(
+                db.Users,
+                Jwt,
+                db.Courses,
+                db.UnitOfWork,
+                db.TeacherLevels);
+
+            ExamService = new ExamService(
+                db.Questions,
+                Jwt,
+                db.Exams,
+                db.Courses);
+
+            StudentService = new StudentService(
+                db.UnitOfWork,
+                db.TeacherPlans,
+                db.TeacherStudents,
+                db.Users,
+                Jwt,
+                db.TeacherCodes,
+                TeacherCodeService,
+                new PasswordHasher());
+
+            TeacherService = new TeacherService(
+                Jwt,
+                db.Users,
+                db.TeacherStudents,
+                db.TeacherCodes,
+                TeacherCodeService,
+                db.UnitOfWork);
+
+            UserAccessService = new UserAccessService(db.Users);
+        }
+    }
+}

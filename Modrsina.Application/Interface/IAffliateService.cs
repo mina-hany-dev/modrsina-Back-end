@@ -1,9 +1,4 @@
-﻿using Modrsina.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Modrsina.Domain.Entities;
 
 namespace Modrsina.Application.Interface
 {
@@ -15,5 +10,6 @@ namespace Modrsina.Application.Interface
 
         Task UpdatePercentageAsync(int affiliateId, int percentage);
         Task GenerateNewUserAffiliate(string Code, int NewTeacherId);
+        Task<Affiliate> EnsureAffiliateAsync(Guid userPublicId, int percentage);
     }
 }

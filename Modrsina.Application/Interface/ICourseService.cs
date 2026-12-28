@@ -1,9 +1,4 @@
-﻿using Modrsina.Application.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Modrsina.Application.DTOs;
 
 namespace Modrsina.Application.Interface
 {
@@ -11,5 +6,6 @@ namespace Modrsina.Application.Interface
     {
         Task<int?> AddCourseAsync(AddCourseDto dto);
         Task<List<CourseDto>?> GetCoursesDetailsWithTeacherId(int TeacherId);
+        Task<List<CourseDto>> GetMyCoursesAsync();
     }
 }

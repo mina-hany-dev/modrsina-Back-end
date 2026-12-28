@@ -1,7 +1,7 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics;
+using Modrsina.Domain.enums;
 
 namespace Modrsina.Domain.Entities
 {
@@ -25,21 +25,21 @@ namespace Modrsina.Domain.Entities
         public bool Closed { get; private set; }
         public decimal Price { get; private set; }
         public string? ImgPath { get; private set; }
+        public Level? Level { get; private set; }
 
         [ForeignKey(nameof(TeacherId))]
         public Teacher Teacher { get; private set; } = null!;
 
-        // EF Core
         private Course()
         {
         }
 
-        // Factory Method
         public static Course Create(
             string title,
             string description,
             int teacherId,
             decimal price,
+            Level? level = null,
             string? ImgLink = null)
         {
             ValidateTitle(title);
@@ -53,7 +53,6 @@ namespace Modrsina.Domain.Entities
             var now = DateTime.UtcNow;
             CheckPrice(price);
 
-
             return new Course
             {
                 PublicId = Guid.NewGuid(),
@@ -65,11 +64,11 @@ namespace Modrsina.Domain.Entities
                 IsBlocked = false,
                 Closed = false,
                 ImgPath = ImgLink,
-                Price = price
+                Price = price,
+                Level = level
             };
         }
 
-        // Business Behavior
         public void UpdateDetails(
             string title,
             string description)
@@ -109,6 +108,11 @@ namespace Modrsina.Domain.Entities
         {
             CheckPrice(NewPrice);
             Price = NewPrice;
+        }
+
+        public void ChangeLevel(Level level)
+        {
+            Level = level;
         }
         private static void CheckPrice(decimal price)
         {

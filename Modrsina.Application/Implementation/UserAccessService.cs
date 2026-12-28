@@ -1,10 +1,6 @@
-﻿using Modrsina.Application.Interface;
+using Modrsina.Application.Interface;
+using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Modrsina.Infrastructure.ServiceImplementation
 {
@@ -25,6 +21,9 @@ namespace Modrsina.Infrastructure.ServiceImplementation
                 return false;
 
             if (user.IsBlock)
+                return false;
+
+            if (user is Teacher teacher && teacher.IsStop)
                 return false;
 
             return true;

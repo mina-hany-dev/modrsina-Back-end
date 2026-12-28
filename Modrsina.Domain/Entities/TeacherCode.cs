@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Modrsina.Domain.Entities
@@ -41,6 +41,15 @@ namespace Modrsina.Domain.Entities
         public void Deactivate()
         {
             IsActive = false;
+            UpdateActivity();
+        }
+
+        public void ChangeCode(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                throw new ArgumentException("Code is required.");
+
+            Code = code.Trim();
             UpdateActivity();
         }
 

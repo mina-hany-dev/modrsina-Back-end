@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -62,6 +62,17 @@ namespace Modrsina.Infrastructure.Repositories
             _context.TeacherStudents.Remove(teacherStudent);
             return Task.CompletedTask;
         }
+        public async Task<List<TeacherStudent>> GetWithStudentsByTeacherIdAsync(
+            int teacherId)
+        {
+            return await _context.TeacherStudents
+                .AsNoTracking()
+                .Include(x => x.Student)
+                .Where(x => x.TeacherId == teacherId)
+                .OrderByDescending(x => x.JoinedAt)
+                .ToListAsync();
+        }
+
         public async Task<List<Teacher>> GetTeachersByStudentIdAsync(int studentId)
         {
             return await _context.TeacherStudents

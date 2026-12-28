@@ -1,9 +1,4 @@
-﻿using Modrsina.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Modrsina.Domain.Entities;
 
 namespace Modrsina.Domain.Interfaces
 {
@@ -13,5 +8,7 @@ namespace Modrsina.Domain.Interfaces
         Task<string> AddCodeAsync(TeacherCode teacherCode);
         Task<bool> IsCodeExistsAsync(string code);
         Task<TeacherCode?> GetTeacherCode(string Code);
+        Task<TeacherCode?> GetByTeacherIdAsync(int teacherId);
+        Task UpdateAsync(TeacherCode teacherCode);
     }
 }

@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
 using Modrsina.Application.Interface;
 using Modrsina.Application.Mappers;
@@ -13,6 +13,7 @@ namespace Modrsina.Application.Implementation
         private readonly IExam _exam = exam;
         private readonly ICourse _course = course;
         private readonly IQuestionRepo _questionRepo = questionRepo;
+
         public async Task AddAsync(AddExamDto examDto)
         {
             int userId = _jwtTokenService.GetIdByJwt();
@@ -34,8 +35,25 @@ namespace Modrsina.Application.Implementation
             // Save
             await _exam.AddAsync(exam);
         }
+
         public async Task AddQuestionToExam(QuestionRequest questionRequest)
         {
+            int userId = _jwtTokenService.GetIdByJwt();
+
+            var exam = await _exam.GetByIdAsync(questionRequest.examId);
+
+            if (exam == null)
+                throw new NotFoundException("Exam not found.");
+
+            var course = await _course.GetCourseByIdAsync(exam.CourseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.TeacherId != userId)
+                throw new ForbiddenException(
+                    "You are not authorized to add a question to this exam.");
+
             var questions = QuestionMapper.ToEntities(
                 questionRequest.addQuestionDtos,
                 questionRequest.examId

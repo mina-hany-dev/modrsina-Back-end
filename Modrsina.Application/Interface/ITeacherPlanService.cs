@@ -1,14 +1,9 @@
-﻿using Modrsina.Application.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Modrsina.Application.DTOs;
 
 namespace Modrsina.Application.Interface
 {
     public interface ITeacherPlanService
     {
-        Task<TeacherPlandto> GetTeacherPlan();
+        Task<TeacherPlandto?> GetTeacherPlan();
     }
 }

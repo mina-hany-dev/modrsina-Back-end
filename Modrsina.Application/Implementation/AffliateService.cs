@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.Exceptions;
+using Modrsina.Application.Exceptions;
 using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
@@ -46,6 +46,32 @@ namespace Modrsina.Application.Implementation
             await _affiliateRepo.AddAsync(affiliate);
 
             await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<Affiliate> EnsureAffiliateAsync(
+            Guid userPublicId,
+            int percentage)
+        {
+            var userId = await _userRepo.GetIdByPublicId(userPublicId);
+
+            if (userId == null)
+                throw new NotFoundException("User not found.");
+
+            var existing = await _affiliateRepo.GetByIdAsync(userId.Value);
+
+            if (existing is not null)
+                return existing;
+
+            var affiliate = new Affiliate(
+                userId.Value,
+                TeacherCodeService.GenerateRandomCode(10),
+                percentage);
+
+            await _affiliateRepo.AddAsync(affiliate);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return affiliate;
         }
 
         public async Task UpdateCodeAsync(int affiliateId, string code)

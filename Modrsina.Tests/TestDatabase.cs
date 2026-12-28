@@ -1,0 +1,158 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Modrsina.Application.Interface;
+using Modrsina.Domain.Entities;
+using Modrsina.Domain.Interfaces;
+using Modrsina.Infrastructure.Data;
+using Modrsina.Infrastructure.Repositories;
+
+namespace Modrsina.Tests
+{
+    public sealed class TestDatabase : IAsyncDisposable
+    {
+        private readonly SqliteConnection _connection;
+
+        public ModrsinadbContext Context { get; }
+        public IUnitOfWork UnitOfWork { get; }
+        public IUserRepo Users { get; }
+        public ITeacherPlan TeacherPlans { get; }
+        public ITeacherLevel TeacherLevels { get; }
+        public ITeacherCode TeacherCodes { get; }
+        public ITeacherStudent TeacherStudents { get; }
+        public IAffliate Affiliates { get; }
+        public IUserAffiliate UserAffiliates { get; }
+        public IPlan PlanRepository { get; }
+        public ICourse Courses { get; }
+        public IExam Exams { get; }
+        public IQuestionRepo Questions { get; }
+
+        public TestDatabase()
+        {
+            _connection = new SqliteConnection("DataSource=:memory:");
+            _connection.Open();
+
+            var options = new DbContextOptionsBuilder<ModrsinadbContext>()
+                .UseSqlite(_connection)
+                .Options;
+
+            Context = new ModrsinadbContext(options);
+            Context.Database.EnsureCreated();
+
+            Users = new UserRepo(Context);
+            TeacherPlans = new TeacherPlanRepo(Context);
+            TeacherLevels = new TeacherLevelrepo(Context);
+            TeacherCodes = new TeacherCodeRepo(Context);
+            TeacherStudents = new TeacherStudentRepo(Context);
+            Affiliates = new AffliateRepo(Context);
+            UserAffiliates = new AffiliateUserRepo(Context);
+            PlanRepository = new PlanRepo(Context);
+            Courses = new CourseRepo(Context);
+            Exams = new ExamRepo(Context);
+            Questions = new QuestionRepo(Context);
+            UnitOfWork = new UnitOfWork(Context, Users);
+        }
+
+        public async Task<Teacher> AddTeacherAsync(
+            string firstName = "Mona",
+            string lastName = "Ali",
+            string phone = "01000000001",
+            string email = "teacher@modrsina.test",
+            string password = "Password1!")
+        {
+            var teacher = Teacher.Create(
+                firstName,
+                lastName,
+                phone,
+                email,
+                new Modrsina.Infrastructure.ServiceImplementation.PasswordHasher()
+                    .HashPassword(password),
+                "EG");
+
+            await Context.users.AddAsync(teacher);
+            await Context.SaveChangesAsync();
+
+            return teacher;
+        }
+
+        public async Task<Student> AddStudentAsync(
+            string firstName = "Sara",
+            string lastName = "Adel",
+            string phone = "01000000002",
+            string email = "student@modrsina.test")
+        {
+            var acYear = new AcYear("Grade 1", Modrsina.Domain.enums.Level.Primary);
+            await Context.Set<AcYear>().AddAsync(acYear);
+            await Context.SaveChangesAsync();
+
+            var student = Student.Create(
+                firstName,
+                lastName,
+                phone,
+                email,
+                "hash",
+                "EG",
+                "01000000003",
+                Modrsina.Domain.enums.Level.Primary,
+                acYear.Id);
+
+            await Context.users.AddAsync(student);
+            await Context.SaveChangesAsync();
+
+            return student;
+        }
+
+        public async Task<Plans> AddDefaultPlanAsync()
+        {
+            var plan = Modrsina.Domain.Entities.Plans.Create(
+                "Free",
+                1,
+                0,
+                false,
+                false,
+                5,
+                defaultPlan: true,
+                viewsForEachVedio: 0);
+
+            await Context.Plans.AddAsync(plan);
+            await Context.SaveChangesAsync();
+
+            return plan;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await Context.DisposeAsync();
+            await _connection.DisposeAsync();
+        }
+    }
+
+    public sealed class FakeJwtTokenService : IJwtTokenService
+    {
+        public int UserId { get; set; }
+
+        public FakeJwtTokenService(int userId)
+        {
+            UserId = userId;
+        }
+
+        public string GenerateAccessToken(UserBase user)
+        {
+            return "access-token";
+        }
+
+        public int GetIdByJwt()
+        {
+            return UserId;
+        }
+
+        public string GenerateRefreshToken()
+        {
+            return "refresh-token";
+        }
+
+        public string HashRefreshToken(string refreshToken)
+        {
+            return $"hashed-{refreshToken}";
+        }
+    }
+}

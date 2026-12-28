@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Application.DTOs.Dashboard;
 using Modrsina.Application.Interface;
 using Modrsina.Application.Interface.DashboardInterfaces;
@@ -48,7 +48,7 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
             var teacherCodesTypes = new TeacherCodesTypes
             {
                 JoinCode = teacherCode,
-                AffliateCode = teacherAffiliate.Code
+                AffliateCode = teacherAffiliate?.Code ?? string.Empty
             };
 
             // Get teacher levels
@@ -82,24 +82,27 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
             var newUsers = await _affliateRepo.GetByOldUserIdAsync(userId.Value);
 
             // Map data
-            var addedUsers = await Task.WhenAll(
-                newUsers.Select(async user =>
-                {
-                    var oldUser = await _userRepo.GetByIdAsync(user.OldUserId);
+            var addedUsers = new List<AddedUserByAffiliateDto>();
 
-                    return new AddedUserByAffiliateDto
-                    {
-                        DidBugPlan = user.Buy,
-                        JoinAt = oldUser.RegisterIn,
-                        MyRefund = user.incomeFromThisAffiliate,
-                        Name = oldUser.FirstName + " " + oldUser.LastName
-                    };
-                })
-            );
+            foreach (var user in newUsers)
+            {
+                var oldUser = await _userRepo.GetByIdAsync(user.OldUserId);
+
+                if (oldUser is null)
+                    continue;
+
+                addedUsers.Add(new AddedUserByAffiliateDto
+                {
+                    DidBugPlan = user.Buy,
+                    JoinAt = oldUser.RegisterIn,
+                    MyRefund = user.incomeFromThisAffiliate,
+                    Name = oldUser.FirstName + " " + oldUser.LastName
+                });
+            }
 
             return new WalletDataDto
             {
-                addedUserByAffiliateDtos = addedUsers.ToList()
+                addedUserByAffiliateDtos = addedUsers
             };
         }
     }

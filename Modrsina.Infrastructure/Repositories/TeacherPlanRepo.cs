@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -38,10 +38,18 @@ namespace Modrsina.Infrastructure.Repositories
         {
             _context.TeacherPlans.Update(plan);
         }
-        public async Task<TeacherPlan> GetTeacherPlanIdByTeacherId(int TeacherId)
+        public async Task<TeacherPlan?> GetTeacherPlanIdByTeacherId(int TeacherId)
         {
+            var now = DateTime.UtcNow;
+
             return await _context.TeacherPlans
-                .FirstAsync(x => x.TeacherId == TeacherId);
+                .Where(x =>
+                    x.TeacherId == TeacherId &&
+                    !x.IsStop &&
+                    x.StartIn <= now &&
+                    x.ExpaireAt > now)
+                .OrderByDescending(x => x.ExpaireAt)
+                .FirstOrDefaultAsync();
         }
     }
 }

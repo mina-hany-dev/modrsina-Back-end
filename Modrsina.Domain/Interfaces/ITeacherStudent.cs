@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.Entities;
+using Modrsina.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,5 +25,7 @@ namespace Modrsina.Domain.Interfaces
 
         Task DeleteAsync(TeacherStudent teacherStudent);
         Task<List<Teacher>> GetTeachersByStudentIdAsync(int studentId);
+
+        Task<List<TeacherStudent>> GetWithStudentsByTeacherIdAsync(int teacherId);
     }
 }

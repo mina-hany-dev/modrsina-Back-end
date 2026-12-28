@@ -1,13 +1,14 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
 using Modrsina.Application.Exceptions;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
-using Modrsina.Domain.enums;
-using System.Runtime.CompilerServices;
 
 public class AccountService : IAccountService
 {
+    private const int TeacherAffiliatePercentage = 10;
+    private const int DefaultPlanDays = 7;
+
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IUserRepo _userRepo;
@@ -140,6 +141,14 @@ public class AccountService : IAccountService
         if (user.IsBlock)
             throw new UnauthorizedException("This account is blocked.");
 
+        if (user is Teacher stoppedTeacher && stoppedTeacher.IsStop)
+            throw new UnauthorizedException("This teacher account is stopped.");
+
+        if (user is Teacher teacherAccount)
+        {
+            await _teacherCodeService.EnsureCodeAsync(teacherAccount);
+        }
+
         // Generate Access Token
         var accessToken = _jwtTokenService.GenerateAccessToken(user);
 
@@ -199,35 +208,42 @@ public class AccountService : IAccountService
             .Distinct()
             .ToList();
 
-        if (!levels.Any())
+        if (levels.Count == 0)
             return false;
+
+        var defaultPlan = await _plan.GetPlan(0, true);
+
+        if (defaultPlan == null)
+            throw new NotFoundException("Default plan not found.");
 
         await _unitOfWork.BeginTransactionAsync();
 
         try
         {
-            // Upload Image
-            // var imagePath = await _imageService.UploadAsync(dto.Img);
-            // if (string.IsNullOrEmpty(imagePath))
-            //     throw new Exception("Image upload failed");
-            // teacher.SetImage(imagePath);
-
-            // Add Teacher Levels
             foreach (var level in levels)
             {
                 var teacherLevel = new TeacherLevels(level, UserId);
 
                 await _teacherLevel.AddAsync(teacherLevel);
             }
-            teacher.SetFirstLoginFalse();
-            var defaultPlan = await _plan.GetPlan(0, true);
-            if(defaultPlan == null)
-            {
-                return false;
-            }
 
-            var teacherPlan = TeacherPlan.Create(UserId,defaultPlan.Id,defaultPlan.Space,defaultPlan.CountOfStudent,7,defaultPlan.Price); // Desgin Of End The Date
+            teacher.SetFirstLoginFalse();
+
+            var teacherPlan = TeacherPlan.Create(
+                UserId,
+                defaultPlan.Id,
+                defaultPlan.Space,
+                defaultPlan.CountOfStudent,
+                DefaultPlanDays,
+                defaultPlan.Price);
+
             await _TeacherPlan.AddAsync(teacherPlan);
+
+            await _teacherCodeService.EnsureCodeAsync(teacher);
+
+            await _affiliateService.EnsureAffiliateAsync(
+                teacher.PublicId,
+                TeacherAffiliatePercentage);
 
             await _unitOfWork.SaveChangesAsync();
             await _unitOfWork.CommitTransactionAsync();
@@ -239,53 +255,5 @@ public class AccountService : IAccountService
             await _unitOfWork.RollbackTransactionAsync();
             throw;
         }
-        finally
-        {
-            await _unitOfWork.DisposeAsync();
-        }
     }
-    //public async Task AcceptTeacher(int id)
-    //{
-    //    var user = await _userRepo.GetByIdAsync(id);
-
-    //    if (user == null)
-    //        throw new NotFoundException("Teacher not found.");
-
-    //    if (user is not Teacher teacher)
-    //        throw new BadRequestException("User is not a teacher.");
-
-    //    var plan = await _plan.GetPlan(0, true);
-
-    //    if (plan == null)
-    //        throw new NotFoundException("Default plan not found.");
-
-    //    await _unitOfWork.BeginTransactionAsync();
-
-    //    try
-    //    {
-    //        teacher.UpdateState(State.Approved);
-
-    //        var teacherPlan = TeacherPlan.Create(
-    //            id,
-    //            plan.Id,
-    //            plan.Space,
-    //            plan.CountOfStudent,
-    //            7
-    //        );
-
-    //        await _teacherCodeService.AddCodeAsync(teacher);
-    //        await _affiliateService.CreateAsync(teacher.PublicId,10);
-    //        await _TeacherPlan.AddAsync(teacherPlan);
-
-    //        await _unitOfWork.SaveChangesAsync();
-
-    //        await _unitOfWork.CommitTransactionAsync();
-    //    }
-    //    catch
-    //    {
-    //        await _unitOfWork.RollbackTransactionAsync();
-    //        throw;
-    //    }
-    //}
-
 }

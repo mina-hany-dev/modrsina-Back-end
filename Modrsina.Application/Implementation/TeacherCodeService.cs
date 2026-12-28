@@ -1,8 +1,7 @@
-﻿using Modrsina.Application.Interface;
+using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using System.Security.Cryptography;
-using System.Text;
 
 public class TeacherCodeService : ITeacherCodeService
 {
@@ -33,17 +32,45 @@ public class TeacherCodeService : ITeacherCodeService
     {
         if (teacher == null)
             throw new ArgumentNullException(nameof(teacher));
-        string Code = string.Empty;
-        do
-        {
-            Code = CreateCodeForTeacher(
-               $"{teacher.FirstName} {teacher.LastName}");
-        }
-        while (await _teacherCodeRepository.IsCodeExistsAsync(Code));
-        TeacherCode teacherCode = new TeacherCode(Code,teacher.Id);
+
+        string code = await CreateUniqueCodeAsync(teacher);
+
+        TeacherCode teacherCode = new TeacherCode(code, teacher.Id);
+
         await _teacherCodeRepository.AddCodeAsync(teacherCode);
         await _unitOfWork.SaveChangesAsync();
-        return Code;
+
+        return code;
+    }
+
+    public async Task<string> EnsureCodeAsync(Teacher teacher)
+    {
+        if (teacher == null)
+            throw new ArgumentNullException(nameof(teacher));
+
+        var existing = await _teacherCodeRepository.GetByTeacherIdAsync(teacher.Id);
+
+        if (existing is not null)
+            return existing.Code;
+
+        return await AddCodeAsync(teacher);
+    }
+
+    public async Task<string> CreateUniqueCodeAsync(Teacher teacher)
+    {
+        if (teacher == null)
+            throw new ArgumentNullException(nameof(teacher));
+
+        string code;
+
+        do
+        {
+            code = CreateCodeForTeacher(
+                $"{teacher.FirstName} {teacher.LastName}");
+        }
+        while (await _teacherCodeRepository.IsCodeExistsAsync(code));
+
+        return code;
     }
 
     private static string NormalizeName(string name)

@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
@@ -32,8 +32,13 @@ namespace Modrsina.Application.Implementation
 
             var teacherCode = await _teacherCode.GetTeacherCode(code);
 
-            if (teacherCode == null)
+            if (teacherCode == null || !teacherCode.IsActive)
                 return new() { Success = false, Message = "Invalid teacher code." };
+
+            var teacher = await _userRepo.GetByIdAsync(teacherCode.TeacherId);
+
+            if (teacher is not Teacher teacherAccount || teacherAccount.IsStop)
+                return new() { Success = false, Message = "Teacher is not available." };
 
             var teacherPlan = await _teacherPlan
                 .GetTeacherPlanIdByTeacherId(teacherCode.TeacherId);

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.enums;
 using Modrsina.Domain.Interfaces;
@@ -23,6 +23,16 @@ namespace Modrsina.Infrastructure.Repositories
             return await _context.TeacherLevels
                 .Where(x => x.TeacherId == Id)
                 .ToListAsync();
+        }
+
+        public async Task<TeacherLevels?> GetByTeacherIdAndLevelAsync(
+            int teacherId,
+            Level level)
+        {
+            return await _context.TeacherLevels
+                .FirstOrDefaultAsync(x =>
+                    x.TeacherId == teacherId &&
+                    x.Level == level);
         }
     }
 }

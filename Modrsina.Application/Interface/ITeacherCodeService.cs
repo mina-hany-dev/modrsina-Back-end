@@ -1,9 +1,4 @@
-﻿using Modrsina.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Modrsina.Domain.Entities;
 
 namespace Modrsina.Application.Interface
 {
@@ -11,5 +6,7 @@ namespace Modrsina.Application.Interface
     {
         string CreateCodeForTeacher(string Name);
         Task<string> AddCodeAsync(Teacher teacher);
+        Task<string> EnsureCodeAsync(Teacher teacher);
+        Task<string> CreateUniqueCodeAsync(Teacher teacher);
     }
 }

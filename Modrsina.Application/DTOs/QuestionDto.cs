@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.enums;
+using Modrsina.Domain.enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,10 +13,10 @@ namespace Modrsina.Application.DTOs
     }
     public class AddQuestionDto
     {
-        public string Title { get; private set; } = string.Empty;
-        public string? QuestionExplain { get; private set; } = string.Empty;
-        public int QuestionDegree { get; private set; }
-        public QuestionType QuestionType { get; private set; }
+        public string Title { get; set; } = string.Empty;
+        public string? QuestionExplain { get; set; } = string.Empty;
+        public int QuestionDegree { get; set; }
+        public QuestionType QuestionType { get; set; }
     }
     public class ReturnQuetion : QuestionDto
     {

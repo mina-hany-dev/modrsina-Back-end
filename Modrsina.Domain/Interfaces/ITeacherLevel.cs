@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.Entities;
+using Modrsina.Domain.Entities;
 using Modrsina.Domain.enums;
 using System;
 using System.Collections.Generic;
@@ -12,5 +12,6 @@ namespace Modrsina.Domain.Interfaces
     {
         Task AddAsync(TeacherLevels teacherLevel);
         Task<List<TeacherLevels>> GetLevlesByTeacherId(int Id);
+        Task<TeacherLevels?> GetByTeacherIdAndLevelAsync(int teacherId, Level level);
     }
 }
