@@ -191,6 +191,71 @@ public class AccountService : IAccountService
         }
     }
 
+    public async Task<LoginResponseDto> RefreshAsync(string? refreshToken)
+    {
+        if (string.IsNullOrWhiteSpace(refreshToken))
+            throw new UnauthorizedException("Refresh token is missing.");
+
+        var hashedRefreshToken =
+            _jwtTokenService.HashRefreshToken(refreshToken);
+
+        var user = await _userRepo.GetByRefreshTokenAsync(hashedRefreshToken);
+
+        if (user is null)
+            throw new UnauthorizedException("Invalid refresh token.");
+
+        if (user.RefTokenExpiresAt is null ||
+            user.RefTokenExpiresAt <= DateTime.UtcNow)
+        {
+            throw new UnauthorizedException("Refresh token has expired.");
+        }
+
+        if (user.IsBlock || user.IsDeleted)
+            throw new UnauthorizedException("This account is not available.");
+
+        if (user is Teacher stoppedTeacher && stoppedTeacher.IsStop)
+            throw new UnauthorizedException("This teacher account is stopped.");
+
+        var accessToken = _jwtTokenService.GenerateAccessToken(user);
+
+        var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
+
+        var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(
+            user.RememberMe ? 30 : 7);
+
+        user.UpdateRefreshToken(
+            _jwtTokenService.HashRefreshToken(newRefreshToken),
+            refreshTokenExpiresAt);
+
+        await _unitOfWork.SaveChangesAsync();
+
+        return new LoginResponseDto
+        {
+            AccessToken = accessToken,
+            RefreshToken = newRefreshToken,
+            ExpiresAt = refreshTokenExpiresAt,
+            IsFirstLogin = user is Teacher teacher ? teacher.IsFirstLogin : null
+        };
+    }
+
+    public async Task LogoutAsync(string? refreshToken)
+    {
+        if (string.IsNullOrWhiteSpace(refreshToken))
+            return;
+
+        var hashedRefreshToken =
+            _jwtTokenService.HashRefreshToken(refreshToken);
+
+        var user = await _userRepo.GetByRefreshTokenAsync(hashedRefreshToken);
+
+        if (user is null)
+            return;
+
+        user.UpdateRefreshToken(null, null);
+
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     public async Task<bool> FirstLogin(FirstLoginDto dto)
     {
         int UserId = _jwtTokenService.GetIdByJwt();

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -35,6 +35,12 @@ namespace Modrsina.Infrastructure.Repositories
         {
             return await _context.users
                 .FirstOrDefaultAsync(u => u.PhoneNumber == phoneNumber);
+        }
+
+        public async Task<UserBase?> GetByRefreshTokenAsync(string hashedRefreshToken)
+        {
+            return await _context.users
+                .FirstOrDefaultAsync(u => u.RefToken == hashedRefreshToken);
         }
 
         public async Task<int> AddAsync(UserBase user)

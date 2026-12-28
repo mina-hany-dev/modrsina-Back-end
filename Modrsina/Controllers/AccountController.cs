@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
@@ -56,21 +56,54 @@ namespace Modrsina.Controllers
         {
             var result = await _accountService.LoginAsync(dto);
 
-            Response.Cookies.Append("refreshToken", result.RefreshToken,
-                new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.None,
-                    Expires = result.ExpiresAt,
-                    Path = "/"
-                });
+            WriteRefreshToken(result.RefreshToken, result.ExpiresAt);
 
             return Ok(new
             {
                 accessToken = result.AccessToken,
                 IsFirstLogin = result.IsFirstLogin,
             });
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh()
+        {
+            var refreshToken = Request.Cookies["refreshToken"];
+
+            var result = await _accountService.RefreshAsync(refreshToken);
+
+            WriteRefreshToken(result.RefreshToken, result.ExpiresAt);
+
+            return Ok(new
+            {
+                accessToken = result.AccessToken,
+                IsFirstLogin = result.IsFirstLogin,
+            });
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var refreshToken = Request.Cookies["refreshToken"];
+
+            await _accountService.LogoutAsync(refreshToken);
+
+            Response.Cookies.Delete("refreshToken");
+
+            return NoContent();
+        }
+
+        private void WriteRefreshToken(string refreshToken, DateTime expiresAt)
+        {
+            Response.Cookies.Append("refreshToken", refreshToken,
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.None,
+                    Expires = expiresAt,
+                    Path = "/"
+                });
         }
 
         [Authorize]
