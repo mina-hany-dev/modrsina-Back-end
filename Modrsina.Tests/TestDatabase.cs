@@ -25,6 +25,7 @@ namespace Modrsina.Tests
         public ICourse Courses { get; }
         public IExam Exams { get; }
         public IQuestionRepo Questions { get; }
+        public IRequestsRepo Requests { get; }
 
         public TestDatabase()
         {
@@ -49,6 +50,7 @@ namespace Modrsina.Tests
             Courses = new CourseRepo(Context);
             Exams = new ExamRepo(Context);
             Questions = new QuestionRepo(Context);
+            Requests = new RequestsRepo(Context);
             UnitOfWork = new UnitOfWork(Context, Users);
         }
 
@@ -99,6 +101,62 @@ namespace Modrsina.Tests
             await Context.SaveChangesAsync();
 
             return student;
+        }
+
+        public async Task<UserBase> AddAdminAsync()
+        {
+            var constructor = typeof(UserBase).GetConstructor(
+                System.Reflection.BindingFlags.Instance
+                    | System.Reflection.BindingFlags.NonPublic,
+                null,
+                new[]
+                {
+                    typeof(string),
+                    typeof(string),
+                    typeof(string),
+                    typeof(Modrsina.Domain.enums.Roles),
+                    typeof(string),
+                    typeof(string),
+                    typeof(string)
+                },
+                null)!;
+
+            var admin = (UserBase)constructor.Invoke(new object[]
+            {
+                "Admin",
+                "User",
+                "01000000010",
+                Modrsina.Domain.enums.Roles.Admin,
+                "admin@modrsina.test",
+                "EG",
+                "hash"
+            });
+
+            await Context.users.AddAsync(admin);
+            await Context.SaveChangesAsync();
+
+            return admin;
+        }
+
+        public async Task<Plans> AddPlanAsync(
+            string title = "Plus",
+            decimal price = 300,
+            int? durationInDays = 30)
+        {
+            var plan = Modrsina.Domain.Entities.Plans.Create(
+                title,
+                5,
+                price,
+                false,
+                false,
+                50,
+                viewsForEachVedio: 0,
+                durationInDays: durationInDays);
+
+            await Context.Plans.AddAsync(plan);
+            await Context.SaveChangesAsync();
+
+            return plan;
         }
 
         public async Task<Plans> AddDefaultPlanAsync()

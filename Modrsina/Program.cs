@@ -118,6 +118,9 @@ namespace Modrsina
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IStudentService, StudentService>();
             builder.Services.AddScoped<ITeacherService, TeacherService>();
+            builder.Services.AddScoped<IVideoService, VideoService>();
+            builder.Services.AddScoped<IPlanRequestService, PlanRequestService>();
+            builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
 
             // Controllers & Swagger

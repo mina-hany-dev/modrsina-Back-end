@@ -248,6 +248,9 @@ namespace Modrsina.Infrastructure.Migrations
                     b.Property<int>("CountOfStudent")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DurationInDays")
+                        .HasColumnType("int");
+
                     b.Property<bool>("ExamProctoring")
                         .HasColumnType("bit");
 
@@ -587,6 +590,9 @@ namespace Modrsina.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsBlock")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastActivity")

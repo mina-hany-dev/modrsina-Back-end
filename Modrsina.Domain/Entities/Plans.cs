@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Modrsina.Domain.Entities
@@ -17,6 +17,7 @@ namespace Modrsina.Domain.Entities
         public bool defaultPlan { get; private set; }
         public bool ExamProctoring { get; private set; }
         public bool ExportData { get; private set; }
+        public int? DurationInDays { get; private set; }
 
         // EF Core
         private Plans()
@@ -33,7 +34,8 @@ namespace Modrsina.Domain.Entities
             int CountofStudents,
             bool defaultPlan = false,
             bool ExamProctoring = false,
-            int? viewsForEachVedio = null)
+            int? viewsForEachVedio = null,
+            int? durationInDays = null)
         {
             ValidateTitle(title);
             ValidateSpace(space);
@@ -54,7 +56,8 @@ namespace Modrsina.Domain.Entities
                 ExportData = exportData,
                 defaultPlan = defaultPlan,
                 CountOfStudent = CountofStudents,
-                ExamProctoring = ExamProctoring
+                ExamProctoring = ExamProctoring,
+                DurationInDays = durationInDays
             };
         }
 
@@ -76,6 +79,16 @@ namespace Modrsina.Domain.Entities
         public void ConfigureDataExport(bool exportData)
         {
             ExportData = exportData;
+        }
+
+        public void UpdateDuration(int days)
+        {
+            if (days <= 0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(days),
+                    "Duration must be greater than zero.");
+
+            DurationInDays = days;
         }
 
         private static void ValidateTitle(string title)

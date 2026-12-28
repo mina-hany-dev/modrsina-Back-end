@@ -1,4 +1,4 @@
-﻿
+
 using Modrsina.Domain.enums;
 using System.ComponentModel.DataAnnotations;
 
@@ -60,6 +60,15 @@ namespace Modrsina.Domain.Entities
             CreatedAt = DateTime.UtcNow;
             State = State.pending;
             PriceImg = priceimg;
+        }
+
+        public void Approve()
+        {
+            if (State != State.pending)
+                throw new InvalidOperationException(
+                    "Only a pending request can be approved.");
+
+            State = State.Approved;
         }
     }
 }

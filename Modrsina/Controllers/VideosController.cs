@@ -1,52 +1,26 @@
-﻿
 using Microsoft.AspNetCore.Mvc;
+using Modrsina.Adapters;
 using Modrsina.Application.Interface;
 
 namespace Modrsina.Presentation.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class VideosController : ControllerBase
+    public class VideosController(IVideoService videoService) : ControllerBase
     {
-        private readonly IBunnyStreamService _bunnyStreamService;
-
-        public VideosController(IBunnyStreamService bunnyStreamService)
-        {
-            _bunnyStreamService = bunnyStreamService;
-        }
+        private readonly IVideoService _videoService = videoService;
 
         [HttpPost("upload")]
-        [RequestSizeLimit(500_000_000)] // 500 MB
+        [RequestSizeLimit(500_000_000)]
         public async Task<IActionResult> Upload(
             IFormFile file,
             CancellationToken cancellationToken)
         {
-            if (file == null || file.Length == 0)
-                return BadRequest("Please select a video.");
+            var result = await _videoService.UploadAsync(
+                new FormFileAdapter(file),
+                cancellationToken);
 
-            try
-            {
-                await using var stream = file.OpenReadStream();
-
-                var videoId = await _bunnyStreamService.UploadVideoAsync(
-                    file.FileName,
-                    stream,
-                    cancellationToken);
-
-                return Ok(new
-                {
-                    Message = "Video uploaded successfully.",
-                    BunnyVideoId = videoId
-                });
-            }
-            catch (HttpRequestException ex)
-            {
-                return StatusCode(502, new
-                {
-                    Message = "Bunny upload failed.",
-                    Error = ex.Message
-                });
-            }
+            return Ok(result);
         }
     }
 }

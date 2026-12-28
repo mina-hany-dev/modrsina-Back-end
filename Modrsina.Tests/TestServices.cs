@@ -19,6 +19,10 @@ namespace Modrsina.Tests
         public StudentService StudentService { get; }
         public TeacherService TeacherService { get; }
         public UserAccessService UserAccessService { get; }
+        public FakeFileStorageService FileStorage { get; }
+        public FakeBunnyStreamService BunnyStream { get; }
+        public VideoService VideoService { get; }
+        public PlanRequestService PlanRequestService { get; }
 
         public TestServices(TestDatabase db, int userId)
         {
@@ -87,6 +91,20 @@ namespace Modrsina.Tests
                 db.UnitOfWork);
 
             UserAccessService = new UserAccessService(db.Users);
+
+            FileStorage = new FakeFileStorageService();
+            BunnyStream = new FakeBunnyStreamService();
+
+            VideoService = new VideoService(BunnyStream);
+
+            PlanRequestService = new PlanRequestService(
+                Jwt,
+                db.Users,
+                db.Requests,
+                db.PlanRepository,
+                db.TeacherPlans,
+                FileStorage,
+                db.UnitOfWork);
         }
     }
 }
