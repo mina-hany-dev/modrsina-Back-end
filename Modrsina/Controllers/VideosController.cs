@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Adapters;
 using Modrsina.Application.Interface;
@@ -10,6 +11,7 @@ namespace Modrsina.Presentation.Controllers
     {
         private readonly IVideoService _videoService = videoService;
 
+        [Authorize(Roles = "Teacher")]
         [HttpPost("upload")]
         [RequestSizeLimit(500_000_000)]
         public async Task<IActionResult> Upload(
