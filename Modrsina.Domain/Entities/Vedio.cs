@@ -64,7 +64,7 @@ namespace Modrsina.Domain.Entities
                 if (string.IsNullOrWhiteSpace(videoUrl))
                     throw new ArgumentException("Video URL is required.");
 
-                if (durationInSeconds <= 0)
+                if (durationInSeconds < 0)
                     throw new ArgumentException("Invalid video duration.");
 
                 if (courseId <= 0)
@@ -104,6 +104,15 @@ namespace Modrsina.Domain.Entities
                 VideoId = videoUrl.Trim();
                 DurationInSeconds = durationInSeconds;
                 Description = description?.Trim();
+                UpdatedAt = DateTime.UtcNow;
+            }
+
+            public void SetDuration(int durationInSeconds)
+            {
+                if (durationInSeconds < 0)
+                    throw new ArgumentException("Invalid video duration.");
+
+                DurationInSeconds = durationInSeconds;
                 UpdatedAt = DateTime.UtcNow;
             }
 

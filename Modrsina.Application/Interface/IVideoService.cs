@@ -6,7 +6,10 @@ namespace Modrsina.Application.Interface
     {
         Task<VideoUploadResultDto> UploadAsync(
             IImageFile file,
+            int courseId,
             CancellationToken cancellationToken = default);
+
+        Task<int> SyncDurationAsync(Guid publicId);
 
         Task<VideoWatchDto> GetForStudentAsync(Guid publicId);
     }

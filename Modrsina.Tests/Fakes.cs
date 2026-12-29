@@ -46,10 +46,12 @@ namespace Modrsina.Tests
     public sealed class FakeBunnyStreamService : IBunnyStreamService
     {
         private readonly bool _fail;
+        private readonly int _duration;
 
-        public FakeBunnyStreamService(bool fail = false)
+        public FakeBunnyStreamService(bool fail = false, int duration = 0)
         {
             _fail = fail;
+            _duration = duration;
         }
 
         public Task<string> UploadVideoAsync(
@@ -61,6 +63,16 @@ namespace Modrsina.Tests
                 throw new HttpRequestException("Bunny is down.");
 
             return Task.FromResult("bunny-video-id");
+        }
+
+        public Task<int> GetVideoDurationAsync(
+            string videoId,
+            CancellationToken cancellationToken = default)
+        {
+            if (_fail)
+                throw new HttpRequestException("Bunny is down.");
+
+            return Task.FromResult(_duration);
         }
     }
 }

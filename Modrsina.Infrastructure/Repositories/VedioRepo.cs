@@ -14,6 +14,11 @@ namespace Modrsina.Infrastructure.Repositories
             _context = context;
         }
 
+        public async Task AddAsync(Vedio video)
+        {
+            await _context.Vedio.AddAsync(video);
+        }
+
         public async Task<Vedio?> GetByPublicIdAsync(Guid publicId)
         {
             return await _context.Vedio

@@ -12,5 +12,9 @@ namespace Modrsina.Application.Interface
                string title,
                Stream videoStream,
                CancellationToken cancellationToken = default);
+
+        Task<int> GetVideoDurationAsync(
+               string videoId,
+               CancellationToken cancellationToken = default);
     }
 }

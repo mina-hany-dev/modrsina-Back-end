@@ -2,6 +2,7 @@ using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
 using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
+using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 
 namespace Modrsina.Application.Implementation
@@ -9,6 +10,7 @@ namespace Modrsina.Application.Implementation
     public class VideoService(
         IBunnyStreamService bunnyStreamService,
         IVedioRepo vedioRepo,
+        ICourse courseRepo,
         ICourseEnrollmentRepo enrollmentRepo,
         IUserRepo userRepo,
         IJwtTokenService jwtTokenService,
@@ -16,6 +18,7 @@ namespace Modrsina.Application.Implementation
     {
         private readonly IBunnyStreamService _bunnyStreamService = bunnyStreamService;
         private readonly IVedioRepo _vedioRepo = vedioRepo;
+        private readonly ICourse _courseRepo = courseRepo;
         private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
         private readonly IUserRepo _userRepo = userRepo;
         private readonly IJwtTokenService _jwtTokenService = jwtTokenService;
@@ -23,30 +26,88 @@ namespace Modrsina.Application.Implementation
 
         public async Task<VideoUploadResultDto> UploadAsync(
             IImageFile file,
+            int courseId,
             CancellationToken cancellationToken = default)
         {
             if (file == null || file.Length == 0)
                 throw new BadRequestException("Please select a video.");
 
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await _courseRepo.GetCourseByIdAsync(courseId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.TeacherId != teacherId)
+                throw new ForbiddenException("You do not own this course.");
+
+            string videoId;
+
             try
             {
                 await using var stream = file.OpenReadStream();
 
-                var videoId = await _bunnyStreamService.UploadVideoAsync(
+                videoId = await _bunnyStreamService.UploadVideoAsync(
                     file.FileName,
                     stream,
                     cancellationToken);
-
-                return new VideoUploadResultDto
-                {
-                    BunnyVideoId = videoId,
-                    Message = "Video uploaded successfully."
-                };
             }
             catch (HttpRequestException)
             {
                 throw new BadGatewayException("Bunny upload failed.");
             }
+
+            var existing = await _vedioRepo.GetByCourseIdAsync(courseId);
+
+            var order = existing.Count == 0
+                ? 0
+                : existing.Max(x => x.Order) + 1;
+
+            var video = new Vedio(
+                file.FileName,
+                videoId,
+                0,
+                order,
+                courseId);
+
+            await _vedioRepo.AddAsync(video);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return new VideoUploadResultDto
+            {
+                PublicId = video.PublicId,
+                BunnyVideoId = videoId,
+                Message = "Video uploaded successfully."
+            };
+        }
+
+        public async Task<int> SyncDurationAsync(Guid publicId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var video = await _vedioRepo.GetByPublicIdAsync(publicId);
+
+            if (video is null)
+                throw new NotFoundException("Video not found.");
+
+            var course = await _courseRepo.GetCourseByIdAsync(video.CourseId);
+
+            if (course is null || course.TeacherId != teacherId)
+                throw new ForbiddenException("You do not own this course.");
+
+            var duration = await _bunnyStreamService
+                .GetVideoDurationAsync(video.VideoId);
+
+            if (duration <= 0)
+                return video.DurationInSeconds;
+
+            video.SetDuration(duration);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return video.DurationInSeconds;
         }
 
         public async Task<VideoWatchDto> GetForStudentAsync(Guid publicId)
@@ -91,6 +152,18 @@ namespace Modrsina.Application.Implementation
 
             if (user is not Student)
                 throw new ForbiddenException("Student account required.");
+
+            return userId;
+        }
+
+        private async Task<int> GetCurrentTeacherIdAsync()
+        {
+            var userId = _jwtTokenService.GetIdByJwt();
+
+            var user = await _userRepo.GetByIdAsync(userId);
+
+            if (user is not Teacher)
+                throw new ForbiddenException("Teacher account required.");
 
             return userId;
         }

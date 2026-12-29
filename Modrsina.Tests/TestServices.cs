@@ -115,6 +115,7 @@ namespace Modrsina.Tests
             VideoService = new VideoService(
                 BunnyStream,
                 db.Vedios,
+                db.Courses,
                 db.CourseEnrollments,
                 db.Users,
                 Jwt,

@@ -76,6 +76,41 @@ namespace Modrsina.Infrastructure.ServiceImplementation
             return result.Guid;
         }
 
+        public async Task<int> GetVideoDurationAsync(
+            string videoId,
+            CancellationToken cancellationToken = default)
+        {
+            var libraryId = _configuration["BunnyStream:LibraryId"];
+            var apiKey = _configuration["BunnyStream:ApiKey"];
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"library/{libraryId}/videos/{videoId}");
+
+            request.Headers.Add("AccessKey", apiKey);
+
+            using var response = await _httpClient.SendAsync(
+                request,
+                cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content
+                .ReadFromJsonAsync<BunnyVideoResponse>(
+                    cancellationToken: cancellationToken);
+
+            if (result == null)
+                throw new Exception("Failed to read Bunny video.");
+
+            return result.Length;
+        }
+
+        private class BunnyVideoResponse
+        {
+            [JsonPropertyName("length")]
+            public int Length { get; set; }
+        }
+
         private class BunnyCreateVideoResponse
         {
             [JsonPropertyName("guid")]

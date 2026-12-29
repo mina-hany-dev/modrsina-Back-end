@@ -16,10 +16,12 @@ namespace Modrsina.Presentation.Controllers
         [RequestSizeLimit(500_000_000)]
         public async Task<IActionResult> Upload(
             IFormFile file,
+            [FromForm] int courseId,
             CancellationToken cancellationToken)
         {
             var result = await _videoService.UploadAsync(
                 new FormFileAdapter(file),
+                courseId,
                 cancellationToken);
 
             return Ok(result);
