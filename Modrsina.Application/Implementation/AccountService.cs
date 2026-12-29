@@ -18,6 +18,7 @@ public class AccountService : IAccountService
     private readonly IPlan _plan;
     private readonly ITeacherCodeService _teacherCodeService;
     private readonly IAffiliateService _affiliateService;
+    private readonly IAcYearRepo _acYearRepo;
 
 
     public AccountService(
@@ -29,7 +30,8 @@ public class AccountService : IAccountService
         ITeacherPlan teacherPlan,
         IPlan plan,
         ITeacherCodeService teacherCodeService,
-        IAffiliateService affiliateService)
+        IAffiliateService affiliateService,
+        IAcYearRepo acYearRepo)
     {
         _unitOfWork = unitOfWork;
         _userRepo = userrepo;
@@ -40,11 +42,19 @@ public class AccountService : IAccountService
         _plan = plan;
         _teacherCodeService = teacherCodeService;
         _affiliateService = affiliateService;
+        _acYearRepo = acYearRepo;
     }
 
-    public Task<bool> RegisterStudentAsync(RegisterStudentDto dto)
+    public async Task<bool> RegisterStudentAsync(RegisterStudentDto dto)
     {
-        return RegisterAsync(
+        var acYearExists =
+            await _acYearRepo.ExistsAsync(dto.AcYearId, dto.level);
+
+        if (!acYearExists)
+            throw new BadRequestException(
+                "Academic year is not valid for the selected level.");
+
+        return await RegisterAsync(
             dto,
             hash => Student.Create(
                 dto.FirstName,

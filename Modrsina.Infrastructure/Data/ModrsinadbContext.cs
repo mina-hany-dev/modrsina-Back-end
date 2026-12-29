@@ -8,6 +8,7 @@ namespace Modrsina.Infrastructure.Data
     {
         public ModrsinadbContext(DbContextOptions<ModrsinadbContext> options) 
             : base(options){}
+        public DbSet<AcYear> AcYear { get; set; }
         public DbSet<UserBase> users { get; set; }
         public DbSet<Teacher> Teachers { get; set; }
         public DbSet<Student> students { get; set; }

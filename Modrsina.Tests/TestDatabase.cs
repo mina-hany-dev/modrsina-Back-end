@@ -34,6 +34,7 @@ namespace Modrsina.Tests
         public IVedioRepo Vedios { get; }
         public IAdditionsRepo Additions { get; }
         public ITeacherAdditionRepo TeacherAdditions { get; }
+        public IAcYearRepo AcYears { get; }
 
         public TestDatabase()
         {
@@ -65,6 +66,7 @@ namespace Modrsina.Tests
             Vedios = new VedioRepo(Context);
             Additions = new AdditionsRepo(Context);
             TeacherAdditions = new TeacherAdditionRepo(Context);
+            AcYears = new AcYearRepo(Context);
             UnitOfWork = new UnitOfWork(Context, Users);
         }
 

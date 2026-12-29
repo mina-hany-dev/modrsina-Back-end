@@ -29,6 +29,7 @@ namespace Modrsina.Tests
         public PurchaseRequestService PurchaseRequestService { get; }
         public WalletService WalletService { get; }
         public AdditionService AdditionService { get; }
+        public AcademicYearService AcademicYearService { get; }
 
         public TestServices(TestDatabase db, int userId)
         {
@@ -51,7 +52,8 @@ namespace Modrsina.Tests
                 db.TeacherPlans,
                 db.PlanRepository,
                 TeacherCodeService,
-                AffiliateService);
+                AffiliateService,
+                db.AcYears);
 
             TeacherPlanService = new TeacherPlanService(Jwt, db.TeacherPlans);
             UserService = new UserService(db.Users, Jwt);
@@ -148,6 +150,12 @@ namespace Modrsina.Tests
                 Jwt,
                 db.Users,
                 db.Additions,
+                db.UnitOfWork);
+
+            AcademicYearService = new AcademicYearService(
+                Jwt,
+                db.Users,
+                db.AcYears,
                 db.UnitOfWork);
 
             WalletService = new WalletService(
