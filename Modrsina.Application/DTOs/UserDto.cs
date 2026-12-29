@@ -23,6 +23,7 @@ namespace Modrsina.Application.DTOs
     {
         public Level Level {  get; set; }
         public int AcYearId { get;  set; }
+        public string ParentPhoneNumber { get; set; } = string.Empty;
     }
     public class TeacherDto : UserDto
     {

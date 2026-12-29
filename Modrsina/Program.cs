@@ -110,6 +110,7 @@ namespace Modrsina
 
             // Dependency Injection
             builder.Services.AddScoped<IUserRepo, UserRepo>();
+            builder.Services.AddScoped<IAcYearRepo, AcYearRepo>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<ICourse, CourseRepo>();
             builder.Services.AddScoped<IPlan, PlanRepo>();

@@ -39,6 +39,18 @@ namespace Modrsina.Controllers
             await _studentService.ChangeMyPasswordAsync(dto);
             return NoContent();
         }
+        [Authorize(Roles = "Student")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [EnableRateLimiting("password")]
+        [HttpPatch("api/student/me")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateStudentProfileDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            await _studentService.UpdateMyProfileAsync(dto);
+            return NoContent();
+        }
         //[Authorize(Roles = "Teacher")]
         //[HttpPost("/join/{code}")]
         //public async Task<IActionResult> JoinAffliate(string code)

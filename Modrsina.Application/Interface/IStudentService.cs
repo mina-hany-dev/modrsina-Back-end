@@ -12,5 +12,6 @@ namespace Modrsina.Application.Interface
         Task<JoinStudentResultDto> JoinStudent(string code);
         Task<List<StudentTeacherDto>> GetMyTeachersAsync();
         Task ChangeMyPasswordAsync(ChangePasswordDto dto);
+        Task UpdateMyProfileAsync(UpdateStudentProfileDto dto);
     }
 }
