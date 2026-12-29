@@ -149,6 +149,7 @@ namespace Modrsina.Tests
 
             var failing = new VideoService(
                 new FakeBunnyStreamService(true),
+                services.UploadToken,
                 db.Vedios,
                 db.Courses,
                 db.CourseEnrollments,
@@ -180,6 +181,7 @@ namespace Modrsina.Tests
 
             var service = new VideoService(
                 new FakeBunnyStreamService(duration: 754),
+                services.UploadToken,
                 db.Vedios,
                 db.Courses,
                 db.CourseEnrollments,
@@ -212,6 +214,7 @@ namespace Modrsina.Tests
 
             var service = new VideoService(
                 new FakeBunnyStreamService(duration: 0),
+                services.UploadToken,
                 db.Vedios,
                 db.Courses,
                 db.CourseEnrollments,
@@ -248,6 +251,7 @@ namespace Modrsina.Tests
 
             var service = new VideoService(
                 new FakeBunnyStreamService(duration: 754),
+                services.UploadToken,
                 db.Vedios,
                 db.Courses,
                 db.CourseEnrollments,

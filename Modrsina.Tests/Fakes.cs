@@ -47,11 +47,39 @@ namespace Modrsina.Tests
     {
         private readonly bool _fail;
         private readonly int _duration;
+        private readonly int _status;
 
-        public FakeBunnyStreamService(bool fail = false, int duration = 0)
+        public FakeBunnyStreamService(
+            bool fail = false,
+            int duration = 0,
+            int status = 1)
         {
             _fail = fail;
             _duration = duration;
+            _status = status;
+        }
+
+        public Task<string> CreateVideoAsync(
+            string title,
+            CancellationToken cancellationToken = default)
+        {
+            if (_fail)
+                throw new HttpRequestException("Bunny is down.");
+
+            return Task.FromResult("bunny-video-id");
+        }
+
+        public BunnyUploadCredentials CreateUploadCredentials(
+            string videoId,
+            DateTimeOffset expireAt)
+        {
+            return new BunnyUploadCredentials
+            {
+                LibraryId = "library-id",
+                TusEndpoint = "https://video.bunnycdn.com/tusupload",
+                Signature = "signature",
+                ExpireAt = expireAt
+            };
         }
 
         public Task<string> UploadVideoAsync(
@@ -63,6 +91,16 @@ namespace Modrsina.Tests
                 throw new HttpRequestException("Bunny is down.");
 
             return Task.FromResult("bunny-video-id");
+        }
+
+        public Task<int> GetVideoStatusAsync(
+            string videoId,
+            CancellationToken cancellationToken = default)
+        {
+            if (_fail)
+                throw new HttpRequestException("Bunny is down.");
+
+            return Task.FromResult(_status);
         }
 
         public Task<int> GetVideoDurationAsync(

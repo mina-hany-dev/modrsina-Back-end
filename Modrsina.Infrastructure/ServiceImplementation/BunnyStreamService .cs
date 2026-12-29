@@ -2,12 +2,17 @@
 using Modrsina.Application.Interface;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace Modrsina.Infrastructure.ServiceImplementation
 {
     public class BunnyStreamService : IBunnyStreamService
     {
+        private const string TusUploadEndpoint =
+            "https://video.bunnycdn.com/tusupload";
+
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
 
@@ -19,15 +24,12 @@ namespace Modrsina.Infrastructure.ServiceImplementation
             _configuration = configuration;
         }
 
-        public async Task<string> UploadVideoAsync(
+        public async Task<string> CreateVideoAsync(
             string title,
-            Stream videoStream,
             CancellationToken cancellationToken = default)
         {
             var libraryId = _configuration["BunnyStream:LibraryId"];
             var apiKey = _configuration["BunnyStream:ApiKey"];
-
-            // Step 1: Create Video
 
             using var createRequest = new HttpRequestMessage(
                 HttpMethod.Post,
@@ -53,11 +55,50 @@ namespace Modrsina.Infrastructure.ServiceImplementation
             if (result == null || string.IsNullOrWhiteSpace(result.Guid))
                 throw new Exception("Failed to create Bunny video.");
 
+            return result.Guid;
+        }
+
+        public BunnyUploadCredentials CreateUploadCredentials(
+            string videoId,
+            DateTimeOffset expireAt)
+        {
+            var libraryId = _configuration["BunnyStream:LibraryId"];
+            var apiKey = _configuration["BunnyStream:ApiKey"];
+
+            var expireAtUnix = expireAt.ToUnixTimeSeconds();
+
+            var signature = Convert.ToHexString(
+                SHA256.HashData(
+                    Encoding.UTF8.GetBytes(
+                        $"{libraryId}{apiKey}{expireAtUnix}{videoId}")))
+                .ToLowerInvariant();
+
+            return new BunnyUploadCredentials
+            {
+                LibraryId = libraryId!,
+                TusEndpoint = TusUploadEndpoint,
+                Signature = signature,
+                ExpireAt = expireAt
+            };
+        }
+
+        public async Task<string> UploadVideoAsync(
+            string title,
+            Stream videoStream,
+            CancellationToken cancellationToken = default)
+        {
+            var libraryId = _configuration["BunnyStream:LibraryId"];
+            var apiKey = _configuration["BunnyStream:ApiKey"];
+
+            // Step 1: Create Video
+
+            var videoId = await CreateVideoAsync(title, cancellationToken);
+
             // Step 2: Upload Video Content
 
             using var uploadRequest = new HttpRequestMessage(
                 HttpMethod.Put,
-                $"library/{libraryId}/videos/{result.Guid}");
+                $"library/{libraryId}/videos/{videoId}");
 
             uploadRequest.Headers.Add("AccessKey", apiKey);
 
@@ -73,12 +114,30 @@ namespace Modrsina.Infrastructure.ServiceImplementation
 
             uploadResponse.EnsureSuccessStatusCode();
 
-            return result.Guid;
+            return videoId;
+        }
+
+        public async Task<int> GetVideoStatusAsync(
+            string videoId,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await GetVideoAsync(videoId, cancellationToken);
+
+            return result.Status;
         }
 
         public async Task<int> GetVideoDurationAsync(
             string videoId,
             CancellationToken cancellationToken = default)
+        {
+            var result = await GetVideoAsync(videoId, cancellationToken);
+
+            return result.Length;
+        }
+
+        private async Task<BunnyVideoResponse> GetVideoAsync(
+            string videoId,
+            CancellationToken cancellationToken)
         {
             var libraryId = _configuration["BunnyStream:LibraryId"];
             var apiKey = _configuration["BunnyStream:ApiKey"];
@@ -102,13 +161,16 @@ namespace Modrsina.Infrastructure.ServiceImplementation
             if (result == null)
                 throw new Exception("Failed to read Bunny video.");
 
-            return result.Length;
+            return result;
         }
 
         private class BunnyVideoResponse
         {
             [JsonPropertyName("length")]
             public int Length { get; set; }
+
+            [JsonPropertyName("status")]
+            public int Status { get; set; }
         }
 
         private class BunnyCreateVideoResponse

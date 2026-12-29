@@ -9,6 +9,7 @@ namespace Modrsina.Application.Implementation
 {
     public class VideoService(
         IBunnyStreamService bunnyStreamService,
+        IUploadTokenService uploadTokenService,
         IVedioRepo vedioRepo,
         ICourse courseRepo,
         ICourseEnrollmentRepo enrollmentRepo,
@@ -16,7 +17,14 @@ namespace Modrsina.Application.Implementation
         IJwtTokenService jwtTokenService,
         IUnitOfWork unitOfWork) : IVideoService
     {
+        private const int UploadExpireHours = 24;
+        private const int CompleteGraceHours = 24;
+        private const int BunnyStatusCreated = 0;
+        private const int BunnyStatusError = 5;
+        private const int BunnyStatusUploadFailed = 6;
+
         private readonly IBunnyStreamService _bunnyStreamService = bunnyStreamService;
+        private readonly IUploadTokenService _uploadTokenService = uploadTokenService;
         private readonly IVedioRepo _vedioRepo = vedioRepo;
         private readonly ICourse _courseRepo = courseRepo;
         private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
@@ -75,12 +83,131 @@ namespace Modrsina.Application.Implementation
 
             await _unitOfWork.SaveChangesAsync();
 
-            return new VideoUploadResultDto
+            return ToUploadResult(video);
+        }
+
+        public async Task<VideoUploadSessionDto> CreateUploadSessionAsync(
+            CreateVideoUploadDto dto,
+            CancellationToken cancellationToken = default)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.FileName))
+                throw new BadRequestException("Please select a video.");
+
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await _courseRepo.GetCourseByIdAsync(dto.CourseId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.TeacherId != teacherId)
+                throw new ForbiddenException("You do not own this course.");
+
+            string videoId;
+
+            try
             {
-                PublicId = video.PublicId,
-                BunnyVideoId = videoId,
-                Message = "Video uploaded successfully."
+                videoId = await _bunnyStreamService.CreateVideoAsync(
+                    dto.FileName,
+                    cancellationToken);
+            }
+            catch (HttpRequestException)
+            {
+                throw new BadGatewayException("Bunny upload failed.");
+            }
+
+            var expireAt = DateTimeOffset.UtcNow.AddHours(UploadExpireHours);
+
+            var credentials = _bunnyStreamService.CreateUploadCredentials(
+                videoId,
+                expireAt);
+
+            var ticket = new UploadTicket
+            {
+                CourseId = dto.CourseId,
+                TeacherId = teacherId,
+                VideoId = videoId,
+                Title = dto.FileName.Trim(),
+                ExpiresAt = expireAt.AddHours(CompleteGraceHours)
             };
+
+            return new VideoUploadSessionDto
+            {
+                UploadToken = _uploadTokenService.Create(ticket),
+                TusEndpoint = credentials.TusEndpoint,
+                VideoId = videoId,
+                LibraryId = credentials.LibraryId,
+                Signature = credentials.Signature,
+                ExpireAt = credentials.ExpireAt.ToUnixTimeSeconds(),
+                Title = ticket.Title
+            };
+        }
+
+        public async Task<VideoUploadResultDto> CompleteUploadAsync(
+            CompleteVideoUploadDto dto,
+            CancellationToken cancellationToken = default)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.UploadToken))
+                throw new BadRequestException("Invalid upload session.");
+
+            var ticket = _uploadTokenService.Read(dto.UploadToken);
+
+            if (ticket is null)
+                throw new BadRequestException("Invalid upload session.");
+
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            if (ticket.TeacherId != teacherId)
+                throw new ForbiddenException("You do not own this upload.");
+
+            var course = await _courseRepo.GetCourseByIdAsync(ticket.CourseId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.TeacherId != teacherId)
+                throw new ForbiddenException("You do not own this course.");
+
+            var existing = await _vedioRepo.GetByCourseIdAsync(ticket.CourseId);
+
+            var saved = existing.FirstOrDefault(x => x.VideoId == ticket.VideoId);
+
+            if (saved is not null)
+                return ToUploadResult(saved);
+
+            int status;
+
+            try
+            {
+                status = await _bunnyStreamService.GetVideoStatusAsync(
+                    ticket.VideoId,
+                    cancellationToken);
+            }
+            catch (HttpRequestException)
+            {
+                throw new BadGatewayException("Bunny upload failed.");
+            }
+
+            if (status is BunnyStatusCreated or BunnyStatusError or BunnyStatusUploadFailed)
+                throw new BadRequestException("The video has not finished uploading.");
+
+            var order = existing.Count == 0
+                ? 0
+                : existing.Max(x => x.Order) + 1;
+
+            var video = new Vedio(
+                ticket.Title,
+                ticket.VideoId,
+                0,
+                order,
+                ticket.CourseId,
+                dto.Description);
+
+            await _vedioRepo.AddAsync(video);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return ToUploadResult(video);
         }
 
         public async Task<int> SyncDurationAsync(Guid publicId)
@@ -141,6 +268,16 @@ namespace Modrsina.Application.Implementation
                 VideoId = video.VideoId,
                 DurationInSeconds = video.DurationInSeconds,
                 Views = video.Views
+            };
+        }
+
+        private static VideoUploadResultDto ToUploadResult(Vedio video)
+        {
+            return new VideoUploadResultDto
+            {
+                PublicId = video.PublicId,
+                BunnyVideoId = video.VideoId,
+                Message = "Video uploaded successfully."
             };
         }
 

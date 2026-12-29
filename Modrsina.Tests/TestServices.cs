@@ -1,5 +1,7 @@
-﻿using Modrsina.Application.Implementation;
+using Microsoft.Extensions.Configuration;
+using Modrsina.Application.Implementation;
 using Modrsina.Application.Implementation.DashboardImplementation;
+using Modrsina.Application.Interface;
 using Modrsina.Infrastructure.ServiceImplementation;
 
 namespace Modrsina.Tests
@@ -22,6 +24,7 @@ namespace Modrsina.Tests
         public UserAccessService UserAccessService { get; }
         public FakeFileStorageService FileStorage { get; }
         public FakeBunnyStreamService BunnyStream { get; }
+        public IUploadTokenService UploadToken { get; }
         public VideoService VideoService { get; }
         public PurchaseRequestService PurchaseRequestService { get; }
         public WalletService WalletService { get; }
@@ -112,8 +115,17 @@ namespace Modrsina.Tests
             FileStorage = new FakeFileStorageService();
             BunnyStream = new FakeBunnyStreamService();
 
+            UploadToken = new UploadTokenService(
+                new ConfigurationBuilder()
+                    .AddInMemoryCollection(new Dictionary<string, string?>
+                    {
+                        ["JwtSettings:SecretKey"] = "test-secret-key-for-video-uploads"
+                    })
+                    .Build());
+
             VideoService = new VideoService(
                 BunnyStream,
+                UploadToken,
                 db.Vedios,
                 db.Courses,
                 db.CourseEnrollments,

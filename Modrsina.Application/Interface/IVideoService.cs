@@ -9,6 +9,14 @@ namespace Modrsina.Application.Interface
             int courseId,
             CancellationToken cancellationToken = default);
 
+        Task<VideoUploadSessionDto> CreateUploadSessionAsync(
+            CreateVideoUploadDto dto,
+            CancellationToken cancellationToken = default);
+
+        Task<VideoUploadResultDto> CompleteUploadAsync(
+            CompleteVideoUploadDto dto,
+            CancellationToken cancellationToken = default);
+
         Task<int> SyncDurationAsync(Guid publicId);
 
         Task<VideoWatchDto> GetForStudentAsync(Guid publicId);

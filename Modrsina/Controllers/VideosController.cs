@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Adapters;
+using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
 
 namespace Modrsina.Presentation.Controllers
@@ -22,6 +23,32 @@ namespace Modrsina.Presentation.Controllers
             var result = await _videoService.UploadAsync(
                 new FormFileAdapter(file),
                 courseId,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPost("upload-session")]
+        public async Task<IActionResult> CreateUploadSession(
+            [FromBody] CreateVideoUploadDto dto,
+            CancellationToken cancellationToken)
+        {
+            var result = await _videoService.CreateUploadSessionAsync(
+                dto,
+                cancellationToken);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPost("upload-complete")]
+        public async Task<IActionResult> CompleteUpload(
+            [FromBody] CompleteVideoUploadDto dto,
+            CancellationToken cancellationToken)
+        {
+            var result = await _videoService.CompleteUploadAsync(
+                dto,
                 cancellationToken);
 
             return Ok(result);
