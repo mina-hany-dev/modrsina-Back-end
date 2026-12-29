@@ -18,18 +18,20 @@ namespace Modrsina.Tests
 
             var services = new TestServices(db, teacher.Id);
 
-            var courseId = await services.CourseService.AddCourseAsync(new AddCourseDto
+            var created = await services.CourseService.AddCourseAsync(new AddCourseDto
             {
                 Title = "Math",
                 Description = "Primary math",
                 price = 100
             });
 
-            Assert.NotNull(courseId);
+            Assert.NotNull(created);
+            Assert.NotEqual(Guid.Empty, created.PublicId);
 
             var levels = await db.TeacherLevels.GetLevlesByTeacherId(teacher.Id);
             Assert.Equal(1, Assert.Single(levels).CountOfCourses);
 
+            var courseId = await db.Courses.GetCourseIdByPublicIdAsync(created.PublicId);
             var course = await db.Courses.GetCourseByIdAsync(courseId!.Value);
             Assert.Equal(Level.Primary, course!.Level);
         }

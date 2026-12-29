@@ -25,7 +25,7 @@ namespace Modrsina.Application.Implementation
         private readonly IExam _exam = exam;
         private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
 
-        public async Task<int?> AddCourseAsync(AddCourseDto dto)
+        public async Task<CourseDto> AddCourseAsync(AddCourseDto dto)
         {
             if (dto == null)
                 throw new BadRequestException("Error in Dto");
@@ -58,7 +58,7 @@ namespace Modrsina.Application.Implementation
 
             await _unitOfWork.SaveChangesAsync();
 
-            return course.Id;
+            return CourseMapper.ToDto(course);
         }
 
         public async Task<CourseDto> UpdateAsync(UpdateCourseDto dto)

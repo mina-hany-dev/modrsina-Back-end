@@ -20,13 +20,14 @@ namespace Modrsina.Tests
 
             var services = new TestServices(db, teacher.Id);
 
-            var courseId = await services.CourseService.AddCourseAsync(new AddCourseDto
+            var created = await services.CourseService.AddCourseAsync(new AddCourseDto
             {
                 Title = "Math",
                 Description = "Primary math",
                 price = 100
             });
 
+            var courseId = await db.Courses.GetCourseIdByPublicIdAsync(created.PublicId);
             var course = await db.Courses.GetCourseByIdAsync(courseId!.Value);
 
             return (teacher, course!);

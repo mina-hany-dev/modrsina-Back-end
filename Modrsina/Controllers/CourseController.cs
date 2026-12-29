@@ -16,8 +16,8 @@ namespace Modrsina.Controllers
         [HttpPost("create-course")]
         public async Task<IActionResult> CreateCourse([FromBody]AddCourseDto dto)
         {
-            await _courseService.AddCourseAsync(dto);
-            return Ok("Done");
+            var result = await _courseService.AddCourseAsync(dto);
+            return Ok(result);
         }
 
         [Authorize(Roles = "Teacher")]
