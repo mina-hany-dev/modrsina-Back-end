@@ -26,18 +26,10 @@ namespace Modrsina.Infrastructure.Repositories
             return course.Id;
         }
 
-        public async Task DeleteCourseAsync(int courseId)
+        public Task DeleteCourseAsync(Course course)
         {
-            var course = await _context.Courses
-                .FirstOrDefaultAsync(c => c.Id == courseId);
-
-            if (course == null)
-            {
-                throw new KeyNotFoundException(
-                    $"Course with ID {courseId} was not found.");
-            }
-
             _context.Courses.Remove(course);
+            return Task.CompletedTask;
         }
 
         public async Task<List<Course>> GetCoursesWithTeacherId(
@@ -54,28 +46,16 @@ namespace Modrsina.Infrastructure.Repositories
                 .FirstOrDefaultAsync(c => c.Id == courseId);
         }
 
-        public async Task UpdateCourseAsync(Course course)
+        public Task UpdateCourseAsync(Course course)
         {
-            var existingCourse = await _context.Courses
-                .FirstOrDefaultAsync(c => c.Id == course.Id);
-
-            if (existingCourse == null)
-            {
-                throw new KeyNotFoundException(
-                    $"Course with ID {course.Id} was not found.");
-            }
-
-            // The tracked entity should be modified through
-            // its domain behavior methods.
-            // No SaveChanges here.
+            _context.Courses.Update(course);
+            return Task.CompletedTask;
         }
-        public async Task<int?> GetCourseIdByPublicIdAsync(
-    Guid coursePublicId)
+        public async Task<Course?> GetCourseByPublicIdAsync(
+            Guid coursePublicId)
         {
             return await _context.Courses
-                .Where(c => c.PublicId == coursePublicId)
-                .Select(c => (int?)c.Id)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(c => c.PublicId == coursePublicId);
         }
     }
 }

@@ -62,6 +62,7 @@ namespace Modrsina.Tests
                 db.TeacherLevels,
                 db.Affiliates,
                 db.Users,
+                Jwt,
                 db.TeacherCodes,
                 UserService,
                 TeacherPlanService,

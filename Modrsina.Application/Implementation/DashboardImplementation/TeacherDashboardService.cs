@@ -11,6 +11,7 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
         ITeacherLevel teacherLevel,
         IAffliate affliate,
         IUserRepo userRepo,
+        IJwtTokenService jwtTokenService,
         ITeacherCode teacherCode,
         IUserService userService,
         ITeacherPlanService teacherPlanService,
@@ -20,6 +21,7 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
         private readonly ITeacherPlanService _teacherPlanService = teacherPlanService;
         private readonly ITeacherCode _teacherCode = teacherCode;
         private readonly IUserRepo _userRepo = userRepo;
+        private readonly IJwtTokenService _jwtTokenService = jwtTokenService;
         private readonly IAffliate _affliate = affliate;
         private readonly IUserAffiliate _affliateRepo = affiliateRepo;
         private readonly ITeacherLevel _teacherLevel = teacherLevel;
@@ -33,17 +35,14 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
                 throw new InvalidOperationException("Current user is not a teacher.");
 
             // Get teacher ID
-            var userId = await _userRepo.GetIdByPublicId(userTeacher.PublicId);
-
-            if (userId == null)
-                throw new InvalidOperationException("Teacher not found.");
+            var userId = _jwtTokenService.GetIdByJwt();
 
             // Get teacher plan
             var teacherPlan = await _teacherPlanService.GetTeacherPlan();
 
             // Get teacher codes
-            var teacherCode = await _teacherCode.GetCode(userId.Value);
-            var teacherAffiliate = await _affliate.GetByIdAsync(userId.Value);
+            var teacherCode = await _teacherCode.GetCode(userId);
+            var teacherAffiliate = await _affliate.GetByIdAsync(userId);
 
             var teacherCodesTypes = new TeacherCodesTypes
             {
@@ -52,7 +51,7 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
             };
 
             // Get teacher levels
-            var teacherLevels = await _teacherLevel.GetLevlesByTeacherId(userId.Value);
+            var teacherLevels = await _teacherLevel.GetLevlesByTeacherId(userId);
 
             var dtoTeacherLevels = TeacherLevelsMapper.ToDtoList(teacherLevels);
 
@@ -73,13 +72,10 @@ namespace Modrsina.Application.Implementation.DashboardImplementation
                 throw new InvalidOperationException("Current user is not a teacher.");
 
             // Get teacher ID
-            var userId = await _userRepo.GetIdByPublicId(userTeacher.PublicId);
-
-            if (userId == null)
-                throw new InvalidOperationException("Teacher not found.");
+            var userId = _jwtTokenService.GetIdByJwt();
 
             // Get users added by teacher affiliate
-            var newUsers = await _affliateRepo.GetByOldUserIdAsync(userId.Value);
+            var newUsers = await _affliateRepo.GetByOldUserIdAsync(userId);
 
             // Map data
             var addedUsers = new List<AddedUserByAffiliateDto>();

@@ -97,7 +97,7 @@ namespace Modrsina.Application.Implementation
                 level?.DecreaseCountOfCourses();
             }
 
-            await _courseRepo.DeleteCourseAsync(course.Id);
+            await _courseRepo.DeleteCourseAsync(course);
             await _unitOfWork.SaveChangesAsync();
         }
 
@@ -161,12 +161,7 @@ namespace Modrsina.Application.Implementation
 
         private async Task<Course> GetOwnedCourseAsync(Guid publicId, int teacherId)
         {
-            var courseId = await _courseRepo.GetCourseIdByPublicIdAsync(publicId);
-
-            if (courseId is null)
-                throw new NotFoundException("Course not found.");
-
-            var course = await _courseRepo.GetCourseByIdAsync(courseId.Value);
+            var course = await _courseRepo.GetCourseByPublicIdAsync(publicId);
 
             if (course is null)
                 throw new NotFoundException("Course not found.");

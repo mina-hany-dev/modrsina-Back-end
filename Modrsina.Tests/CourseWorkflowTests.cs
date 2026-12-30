@@ -27,8 +27,7 @@ namespace Modrsina.Tests
                 price = 100
             });
 
-            var courseId = await db.Courses.GetCourseIdByPublicIdAsync(created.PublicId);
-            var course = await db.Courses.GetCourseByIdAsync(courseId!.Value);
+            var course = await db.Courses.GetCourseByPublicIdAsync(created.PublicId);
 
             return (teacher, course!);
         }

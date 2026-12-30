@@ -8,12 +8,12 @@ namespace Modrsina.Domain.Interfaces
     {
         Task<int> AddCourseAsync(Course course);
 
-        Task DeleteCourseAsync(int courseId);
+        Task DeleteCourseAsync(Course course);
 
         Task<List<Course>> GetCoursesWithTeacherId(int teacherId);
 
         Task<Course?> GetCourseByIdAsync(int courseId);
         Task UpdateCourseAsync(Course course);
-        Task<int?> GetCourseIdByPublicIdAsync(Guid coursePublicId);
+        Task<Course?> GetCourseByPublicIdAsync(Guid coursePublicId);
     }
 }

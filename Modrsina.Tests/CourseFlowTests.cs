@@ -31,8 +31,7 @@ namespace Modrsina.Tests
             var levels = await db.TeacherLevels.GetLevlesByTeacherId(teacher.Id);
             Assert.Equal(1, Assert.Single(levels).CountOfCourses);
 
-            var courseId = await db.Courses.GetCourseIdByPublicIdAsync(created.PublicId);
-            var course = await db.Courses.GetCourseByIdAsync(courseId!.Value);
+            var course = await db.Courses.GetCourseByPublicIdAsync(created.PublicId);
             Assert.Equal(Level.Primary, course!.Level);
         }
 

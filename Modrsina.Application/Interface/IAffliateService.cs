@@ -10,6 +10,6 @@ namespace Modrsina.Application.Interface
 
         Task UpdatePercentageAsync(int affiliateId, int percentage);
         Task GenerateNewUserAffiliate(string Code, int NewTeacherId);
-        Task<Affiliate> EnsureAffiliateAsync(Guid userPublicId, int percentage);
+        Task<Affiliate> EnsureAffiliateAsync(int userId, int percentage);
     }
 }

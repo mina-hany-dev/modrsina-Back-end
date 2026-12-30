@@ -49,21 +49,16 @@ namespace Modrsina.Application.Implementation
         }
 
         public async Task<Affiliate> EnsureAffiliateAsync(
-            Guid userPublicId,
+            int userId,
             int percentage)
         {
-            var userId = await _userRepo.GetIdByPublicId(userPublicId);
-
-            if (userId == null)
-                throw new NotFoundException("User not found.");
-
-            var existing = await _affiliateRepo.GetByIdAsync(userId.Value);
+            var existing = await _affiliateRepo.GetByIdAsync(userId);
 
             if (existing is not null)
                 return existing;
 
             var affiliate = new Affiliate(
-                userId.Value,
+                userId,
                 TeacherCodeService.GenerateRandomCode(10),
                 percentage);
 

@@ -317,7 +317,7 @@ public class AccountService : IAccountService
             await _teacherCodeService.EnsureCodeAsync(teacher);
 
             await _affiliateService.EnsureAffiliateAsync(
-                teacher.PublicId,
+                UserId,
                 TeacherAffiliatePercentage);
 
             await _unitOfWork.SaveChangesAsync();
