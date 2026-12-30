@@ -15,7 +15,7 @@ namespace Modrsina.Application.Implementation
         ICourse course,
         IUnitOfWork unitOfWork,
         IUserRepo userRepo,
-        ITeacherStudent teacherStudent,
+        ICourseEnrollmentRepo enrollmentRepo,
         IExamAttemptRepo examAttemptRepo) : IExamService
     {
         private readonly IJwtTokenService _jwtTokenService = jwtTokenService;
@@ -24,7 +24,7 @@ namespace Modrsina.Application.Implementation
         private readonly IQuestionRepo _questionRepo = questionRepo;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IUserRepo _userRepo = userRepo;
-        private readonly ITeacherStudent _teacherStudent = teacherStudent;
+        private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
         private readonly IExamAttemptRepo _examAttemptRepo = examAttemptRepo;
 
         public async Task AddAsync(AddExamDto examDto)
@@ -235,12 +235,12 @@ namespace Modrsina.Application.Implementation
             if (course is null)
                 throw new NotFoundException("Course not found.");
 
-            var isStudent = await _teacherStudent
-                .ExistsAsync(course.TeacherId, student.Id);
+            var isEnrolled = await _enrollmentRepo
+                .ExistsAsync(course.Id, student.Id);
 
-            if (!isStudent)
+            if (!isEnrolled)
                 throw new ForbiddenException(
-                    "You are not a student of this teacher.");
+                    "You are not enrolled in this course.");
 
             return exam;
         }

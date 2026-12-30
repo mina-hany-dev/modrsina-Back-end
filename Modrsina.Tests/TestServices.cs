@@ -91,7 +91,7 @@ namespace Modrsina.Tests
                 db.Courses,
                 db.UnitOfWork,
                 db.Users,
-                db.TeacherStudents,
+                db.CourseEnrollments,
                 db.ExamAttempts);
 
             StudentService = new StudentService(

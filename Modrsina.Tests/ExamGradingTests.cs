@@ -11,19 +11,23 @@ namespace Modrsina.Tests
     public class ExamGradingTests
     {
         private static async Task<(Teacher teacher, Student student, Exam exam)> SetupAsync(
-            TestDatabase db)
+            TestDatabase db,
+            bool enroll = true)
         {
             var teacher = await db.AddTeacherAsync();
             var student = await db.AddStudentAsync();
-
-            await db.TeacherStudents.AddAsync(
-                TeacherStudent.Create(teacher.Id, student.Id));
-            await db.Context.SaveChangesAsync();
 
             var course = Course.Create(
                 "Math", "Primary math", teacher.Id, 100, Level.Primary);
             await db.Courses.AddCourseAsync(course);
             await db.Context.SaveChangesAsync();
+
+            if (enroll)
+            {
+                await db.CourseEnrollments.AddAsync(
+                    CourseEnrollment.Create(course.Id, student.Id));
+                await db.Context.SaveChangesAsync();
+            }
 
             var exam = new Exam("Quiz 1", 30, course.Id);
             await db.Exams.AddAsync(exam);
@@ -167,7 +171,7 @@ namespace Modrsina.Tests
         }
 
         [Fact]
-        public async Task Submit_RejectsStudentOfAnotherTeacher()
+        public async Task Submit_RejectsStudentThatIsNotEnrolled()
         {
             await using var db = new TestDatabase();
             var (_, _, exam) = await SetupAsync(db);
@@ -176,6 +180,33 @@ namespace Modrsina.Tests
             var ids = GetQuestionIds(db);
 
             var services = new TestServices(db, outsider.Id);
+
+            await Assert.ThrowsAsync<ForbiddenException>(() =>
+                services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
+                {
+                    Answers =
+                    {
+                        new SubmitAnswerDto
+                        {
+                            QuestionId = ids.tfQuestionId,
+                            TrueFalseAnswer = false
+                        }
+                    }
+                }));
+        }
+
+        [Fact]
+        public async Task Submit_RejectsStudentOfTheTeacherWithoutEnrollment()
+        {
+            await using var db = new TestDatabase();
+            var (teacher, student, exam) = await SetupAsync(db, enroll: false);
+            var ids = GetQuestionIds(db);
+
+            await db.TeacherStudents.AddAsync(
+                TeacherStudent.Create(teacher.Id, student.Id));
+            await db.Context.SaveChangesAsync();
+
+            var services = new TestServices(db, student.Id);
 
             await Assert.ThrowsAsync<ForbiddenException>(() =>
                 services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
@@ -339,7 +370,7 @@ namespace Modrsina.Tests
         }
 
         [Fact]
-        public async Task GetExamForStudent_RejectsStudentOfAnotherTeacher()
+        public async Task GetExamForStudent_RejectsStudentThatIsNotEnrolled()
         {
             await using var db = new TestDatabase();
             var (_, _, exam) = await SetupAsync(db);
@@ -349,6 +380,30 @@ namespace Modrsina.Tests
 
             await Assert.ThrowsAsync<ForbiddenException>(() =>
                 services.ExamService.GetExamForStudentAsync(exam.Id));
+        }
+
+        [Fact]
+        public async Task GetExamForStudent_AllowsStudentThatRedeemedTheCourseCode()
+        {
+            await using var db = new TestDatabase();
+            var (teacher, student, exam) = await SetupAsync(db, enroll: false);
+            var course = await db.Courses.GetCourseByIdAsync(exam.CourseId);
+
+            var code = (await new TestServices(db, teacher.Id).CodeCourseService
+                .CreateAsync(new CreateCourseCodesDto
+                {
+                    CoursePublicId = course!.PublicId,
+                    Count = 1
+                })).Single();
+
+            var services = new TestServices(db, student.Id);
+
+            await services.CodeCourseService.RedeemAsync(code.Code);
+
+            var result = await services.ExamService.GetExamForStudentAsync(exam.Id);
+
+            Assert.Equal("Quiz 1", result.Title);
+            Assert.Equal(2, result.Questions.Count);
         }
     }
 }
