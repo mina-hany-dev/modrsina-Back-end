@@ -125,6 +125,49 @@ namespace Modrsina.Application.Implementation
 
             await _unitOfWork.SaveChangesAsync();
         }
+        public async Task DeleteMyAccountAsync(DeleteAccountDto dto)
+        {
+            var studentId = _jwtTokenService.GetIdByJwt();
+
+            var user = await _userRepo.GetByIdAsync(studentId);
+
+            if (user is not Student || user.IsDeleted)
+                throw new BadRequestException("Invalid student account.");
+
+            if (!_passwordHasher.CheckPassword(dto.CurrentPassword, user.HashPassword))
+                throw new BadRequestException("Current password is incorrect.");
+
+            user.ToggleDeleteUser();
+            user.UpdateRefreshToken(null, null);
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+        public async Task RemoveMyTeacherAsync(Guid teacherPublicId, RemoveTeacherDto dto)
+        {
+            var studentId = _jwtTokenService.GetIdByJwt();
+
+            if (await _userRepo.GetByIdAsync(studentId) is not Student student)
+                throw new BadRequestException("Invalid student account.");
+
+            if (!_passwordHasher.CheckPassword(dto.CurrentPassword, student.HashPassword))
+                throw new BadRequestException("Current password is incorrect.");
+
+            var teacherId = await _userRepo.GetIdByPublicId(teacherPublicId);
+
+            if (teacherId is null ||
+                !await _TeacherStudent.ExistsAsync(teacherId.Value, studentId))
+                throw new NotFoundException("Teacher not found.");
+
+            await _TeacherStudent.RemoveStudentDataAsync(teacherId.Value, studentId);
+
+            var teacherPlan = await _teacherPlan.GetTeacherPlanIdByTeacherId(teacherId.Value);
+            teacherPlan?.DecreaseCurrentCountOfStudent();
+
+            var teacherCode = await _teacherCode.GetByTeacherIdAsync(teacherId.Value);
+            teacherCode?.DecreaseCountOfStudent();
+
+            await _unitOfWork.SaveChangesAsync();
+        }
         public async Task UpdateMyProfileAsync(UpdateStudentProfileDto dto)
         {
             var studentId = _jwtTokenService.GetIdByJwt();

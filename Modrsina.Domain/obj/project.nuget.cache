@@ -1,12 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "C8716P0AJ3k=",
+  "dgSpecHash": "pQLe/wuk54Y=",
   "success": true,
-  "projectFilePath": "D:\\Modrsina Clone\\Modrsina.Domain\\Modrsina.Domain.csproj",
-  "expectedPackageFiles": [
-    "C:\\Users\\Infotech\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.34\\microsoft.windowsdesktop.app.ref.8.0.34.nupkg.sha512",
-    "C:\\Users\\Infotech\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.34\\microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
-    "C:\\Users\\Infotech\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.34\\microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512"
-  ],
+  "projectFilePath": "F:\\Modarsina_Back_End\\Modrsina.Domain\\Modrsina.Domain.csproj",
+  "expectedPackageFiles": [],
   "logs": []
 }

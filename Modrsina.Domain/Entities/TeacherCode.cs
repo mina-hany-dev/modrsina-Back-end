@@ -61,5 +61,10 @@ namespace Modrsina.Domain.Entities
         {
             CountOfStudent++;
         }
+        public void DecreaseCountOfStudent()
+        {
+            if (CountOfStudent > 0)
+                CountOfStudent--;
+        }
     }
 }

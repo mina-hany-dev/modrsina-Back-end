@@ -143,6 +143,7 @@ namespace Modrsina
             builder.Services.AddScoped<ICodeCourseService, CodeCourseService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IStudentService, StudentService>();
+            builder.Services.AddScoped<IAcYearService, AcYearService>();
             builder.Services.AddScoped<ITeacherService, TeacherService>();
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IPurchaseRequestService, PurchaseRequestService>();

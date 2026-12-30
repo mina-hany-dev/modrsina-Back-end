@@ -82,5 +82,26 @@ namespace Modrsina.Infrastructure.Repositories
                 .Select(x => x.Teacher)
                 .ToListAsync();
         }
+        public async Task RemoveStudentDataAsync(int teacherId, int studentId)
+        {
+            var attempts = await _context.ExamAttempts
+                .Where(x => x.StudentId == studentId
+                         && x.Exam.Course.TeacherId == teacherId)
+                .ToListAsync();
+
+            var enrollments = await _context.CourseEnrollments
+                .Where(x => x.StudentId == studentId
+                         && x.Course.TeacherId == teacherId)
+                .ToListAsync();
+
+            var relations = await _context.TeacherStudents
+                .Where(x => x.StudentId == studentId
+                         && x.TeacherId == teacherId)
+                .ToListAsync();
+
+            _context.ExamAttempts.RemoveRange(attempts);
+            _context.CourseEnrollments.RemoveRange(enrollments);
+            _context.TeacherStudents.RemoveRange(relations);
+        }
     }
 }

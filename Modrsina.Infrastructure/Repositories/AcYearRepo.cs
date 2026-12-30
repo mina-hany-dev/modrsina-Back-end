@@ -15,5 +15,13 @@ namespace Modrsina.Infrastructure.Repositories
             return await _context.Set<AcYear>()
                 .AnyAsync(x => x.Id == acYearId && x.Level == level);
         }
+        public async Task<List<AcYear>> GetAllAsync()
+        {
+            return await _context.Set<AcYear>()
+                .AsNoTracking()
+                .OrderBy(x => x.Level)
+                .ThenBy(x => x.Id)
+                .ToListAsync();
+        }
     }
 }

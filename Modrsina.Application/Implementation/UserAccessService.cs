@@ -20,7 +20,7 @@ namespace Modrsina.Infrastructure.ServiceImplementation
             if (user == null)
                 return false;
 
-            if (user.IsBlock)
+            if (user.IsBlock || user.IsDeleted)
                 return false;
 
             if (user is Teacher teacher && teacher.IsStop)

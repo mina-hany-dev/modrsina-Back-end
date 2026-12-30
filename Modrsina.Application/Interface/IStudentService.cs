@@ -13,5 +13,7 @@ namespace Modrsina.Application.Interface
         Task<List<StudentTeacherDto>> GetMyTeachersAsync();
         Task ChangeMyPasswordAsync(ChangePasswordDto dto);
         Task UpdateMyProfileAsync(UpdateStudentProfileDto dto);
+        Task DeleteMyAccountAsync(DeleteAccountDto dto);
+        Task RemoveMyTeacherAsync(Guid teacherPublicId, RemoveTeacherDto dto);
     }
 }

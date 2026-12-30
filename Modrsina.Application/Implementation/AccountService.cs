@@ -132,8 +132,7 @@ public class AccountService : IAccountService
         if (user is null)
             user = await _unitOfWork.Users.GetByPhoneNumberAsync(dto.Login);
 
-        if (user is null ||
-            !_passwordHasher.CheckPassword(dto.Password, user.HashPassword))
+        if (user is null ||user.IsDeleted ||!_passwordHasher.CheckPassword(dto.Password, user.HashPassword))
         {
             throw new UnauthorizedException("Invalid login credentials.");
         }

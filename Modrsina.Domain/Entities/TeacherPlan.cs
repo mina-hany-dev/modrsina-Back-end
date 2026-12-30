@@ -172,6 +172,11 @@ namespace Modrsina.Domain.Entities
 
             CurrentCountOfStudent = CurrentCountOfStudent + count;
         }
+        public void DecreaseCurrentCountOfStudent()
+        {
+            if (CurrentCountOfStudent > 0)
+                CurrentCountOfStudent--;
+        }
 
         public void UpdateCountOfStudent(int count)
         {
