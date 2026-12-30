@@ -2,6 +2,7 @@ using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.enums;
+using Modrsina.Infrastructure.ServiceImplementation;
 using Xunit;
 
 namespace Modrsina.Tests
@@ -106,6 +107,24 @@ namespace Modrsina.Tests
                 services.AccountService.LoginAsync(new LoginDto
                 {
                     Login = teacher.Email,
+                    Password = "Password1!"
+                }));
+        }
+
+        [Fact]
+        public async Task Login_RejectsDeletedStudent()
+        {
+            await using var db = new TestDatabase();
+            var student = await db.AddStudentAsync();
+            student.ChangePassword(new PasswordHasher().HashPassword("Password1!"));
+            student.ToggleDeleteUser();
+            await db.Context.SaveChangesAsync();
+            var services = new TestServices(db, student.Id);
+
+            await Assert.ThrowsAsync<UnauthorizedException>(() =>
+                services.AccountService.LoginAsync(new LoginDto
+                {
+                    Login = student.Email,
                     Password = "Password1!"
                 }));
         }

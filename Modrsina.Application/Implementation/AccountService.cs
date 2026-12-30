@@ -148,6 +148,9 @@ public class AccountService : IAccountService
             throw new UnauthorizedException("Invalid login credentials.");
         }
 
+        if (user.IsDeleted)
+            throw new UnauthorizedException("This account has been deleted.");
+
         if (user.IsBlock)
             throw new UnauthorizedException("This account is blocked.");
 
