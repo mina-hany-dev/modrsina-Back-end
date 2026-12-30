@@ -103,7 +103,8 @@ namespace Modrsina.Tests
                 Jwt,
                 db.TeacherCodes,
                 TeacherCodeService,
-                new PasswordHasher());
+                new PasswordHasher(),
+                db.AcYears);
 
             TeacherService = new TeacherService(
                 Jwt,

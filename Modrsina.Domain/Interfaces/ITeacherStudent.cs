@@ -27,5 +27,6 @@ namespace Modrsina.Domain.Interfaces
         Task<List<Teacher>> GetTeachersByStudentIdAsync(int studentId);
 
         Task<List<TeacherStudent>> GetWithStudentsByTeacherIdAsync(int teacherId);
+        Task RemoveStudentDataAsync(int teacherId, int studentId);
     }
 }

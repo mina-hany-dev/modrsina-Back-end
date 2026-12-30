@@ -59,7 +59,8 @@ namespace Modrsina.Application.Mappers
                 Role = student.Role,
 
                 Level = student.Level,
-                AcYearId = student.AcYearId
+                AcYearId = student.AcYearId,
+                ParentPhoneNumber = student.ParentPhoneNumber
             };
         }
     }
