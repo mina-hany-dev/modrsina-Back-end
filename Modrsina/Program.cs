@@ -11,6 +11,7 @@ using Modrsina.Infrastructure.DependencyInjection;
 using Modrsina.Infrastructure.Repositories;
 using Modrsina.Infrastructure.ServiceImplementation;
 using Modrsina.Infrastructure.Services;
+using Modrsina.Filters;
 using Modrsina.Middlewares;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.RateLimiting;
@@ -154,7 +155,8 @@ namespace Modrsina
 
 
             // Controllers & Swagger
-            builder.Services.AddControllers();
+            builder.Services.AddControllers(options =>
+                options.Filters.AddService<DeletedUserFilter>());
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
             {
@@ -184,6 +186,8 @@ namespace Modrsina
             });
 
             builder.Services.AddScoped<UserAccessFilter>();
+            builder.Services.AddScoped<DeletedUserFilter>();
+            builder.Services.AddScoped<IExamAttemptTokenService, ExamAttemptTokenService>();
             builder.Services.AddHttpClient<IBunnyStreamService, BunnyStreamService>(client =>
             {
                 client.BaseAddress = new Uri("https://video.bunnycdn.com/");

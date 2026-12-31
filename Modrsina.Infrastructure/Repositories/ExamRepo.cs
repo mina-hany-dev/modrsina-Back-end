@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -56,6 +56,12 @@ namespace Modrsina.Infrastructure.Repositories
         {
             return await _context.Exam
                 .AnyAsync(e => e.Id == id);
+        }
+
+        public async Task<Exam?> GetByPublicIdAsync(Guid publicId)
+        {
+            return await _context.Exam
+                .FirstOrDefaultAsync(e => e.PublicId == publicId);
         }
     }
 }

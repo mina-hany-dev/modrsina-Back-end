@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
+using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,5 +20,7 @@ namespace Modrsina.Domain.Interfaces
         Task DeleteAsync(int id);
 
         Task<bool> ExistsAsync(int id);
+
+        Task<Exam?> GetByPublicIdAsync(Guid publicId);
     }
 }

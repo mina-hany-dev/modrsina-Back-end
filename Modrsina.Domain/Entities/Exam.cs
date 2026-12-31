@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -101,6 +101,29 @@ namespace Modrsina.Domain.Entities
             public void UpdateTotalMarks(int Marks)
             {
                 TotalMarks = Marks;
+            }
+
+            public void UpdateDetails(
+                string title,
+                string? description,
+                int durationInMinutes)
+            {
+                if (string.IsNullOrWhiteSpace(title))
+                    throw new ArgumentException("Title is required.");
+
+                if (durationInMinutes <= 0)
+                    throw new ArgumentException("Invalid exam duration.");
+
+                Title = title.Trim();
+                Description = description?.Trim();
+                DurationInMinutes = durationInMinutes;
+                UpdatedAt = DateTime.UtcNow;
+            }
+
+            public void Deactivate()
+            {
+                IsActive = false;
+                UpdatedAt = DateTime.UtcNow;
             }
         }
     }

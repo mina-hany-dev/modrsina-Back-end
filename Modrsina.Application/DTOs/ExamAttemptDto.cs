@@ -8,6 +8,8 @@ namespace Modrsina.Application.DTOs
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
         public int DurationInMinutes { get; set; }
+        public string AttemptToken { get; set; } = string.Empty;
+        public long ExpireAt { get; set; }
         public List<ExamQuestionDto> Questions { get; set; } = new List<ExamQuestionDto>();
     }
 
@@ -29,6 +31,7 @@ namespace Modrsina.Application.DTOs
 
     public class SubmitExamDto
     {
+        public string AttemptToken { get; set; } = string.Empty;
         public List<SubmitAnswerDto> Answers { get; set; } = new List<SubmitAnswerDto>();
     }
 

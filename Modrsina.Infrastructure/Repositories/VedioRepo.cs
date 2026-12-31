@@ -33,5 +33,17 @@ namespace Modrsina.Infrastructure.Repositories
                 .OrderBy(x => x.Order)
                 .ToListAsync();
         }
+
+        public Task UpdateAsync(Vedio video)
+        {
+            _context.Vedio.Update(video);
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(Vedio video)
+        {
+            _context.Vedio.Remove(video);
+            return Task.CompletedTask;
+        }
     }
 }

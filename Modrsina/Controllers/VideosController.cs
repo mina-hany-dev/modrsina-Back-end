@@ -54,6 +54,60 @@ namespace Modrsina.Presentation.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Teacher")]
+        [HttpGet("course/{courseId:int}")]
+        public async Task<IActionResult> GetCourseVideos(int courseId)
+        {
+            var result = await _videoService.GetCourseVideosAsync(courseId);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPut]
+        public async Task<IActionResult> UpdateVideo([FromBody] UpdateVideoDto dto)
+        {
+            var result = await _videoService.UpdateAsync(dto);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPut("reorder")]
+        public async Task<IActionResult> ReorderVideos([FromBody] ReorderVideosDto dto)
+        {
+            var result = await _videoService.ReorderAsync(dto);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPut("active")]
+        public async Task<IActionResult> SetVideoActive([FromBody] SetVideoActiveDto dto)
+        {
+            var result = await _videoService.SetActiveAsync(dto);
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpDelete("{publicId:guid}")]
+        public async Task<IActionResult> DeleteVideo(Guid publicId)
+        {
+            await _videoService.DeleteAsync(publicId);
+
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPost("{publicId:guid}/sync-duration")]
+        public async Task<IActionResult> SyncDuration(Guid publicId)
+        {
+            var result = await _videoService.SyncDurationAsync(publicId);
+
+            return Ok(result);
+        }
+
         [Authorize(Roles = "Student")]
         [HttpGet("{publicId:guid}/watch")]
         public async Task<IActionResult> Watch(Guid publicId)

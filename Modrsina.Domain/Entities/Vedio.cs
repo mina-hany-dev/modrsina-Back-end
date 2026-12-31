@@ -137,6 +137,16 @@ namespace Modrsina.Domain.Entities
                 UpdatedAt = DateTime.UtcNow;
             }
 
+            public void UpdateDetails(string title, string? description)
+            {
+                if (string.IsNullOrWhiteSpace(title))
+                    throw new ArgumentException("Title is required.");
+
+                Title = title.Trim();
+                Description = description?.Trim();
+                UpdatedAt = DateTime.UtcNow;
+            }
+
             public void IncreaseViews()
             {
                 Views++;

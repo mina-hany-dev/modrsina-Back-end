@@ -9,6 +9,7 @@ namespace Modrsina.Application.DTOs
 {
     public class CourseDto
     {
+        public int Id { get; set; }
         public Guid PublicId { get;  set; }
         public string Title { get;  set; } = null!;
         public string Description { get; set; } = null!;
@@ -19,6 +20,23 @@ namespace Modrsina.Application.DTOs
         public string? ImgPath { get; set; }
         public decimal price { get; set; }
     }
+    public class CourseDetailsDto
+    {
+        public int Id { get; set; }
+        public Guid PublicId { get; set; }
+        public string Title { get; set; } = null!;
+        public string Description { get; set; } = null!;
+        public DateTime CreatedAt { get; set; }
+        public DateTime LastUpdatedAt { get; set; }
+        public bool IsBlocked { get; set; }
+        public bool Closed { get; set; }
+        public string? ImgPath { get; set; }
+        public decimal price { get; set; }
+        public Level? Level { get; set; }
+        public List<VideoManagementDto> Videos { get; set; } = new List<VideoManagementDto>();
+        public List<Examdto> Exams { get; set; } = new List<Examdto>();
+    }
+
     public class UpdateCourseDto
     {
         public Guid PublicId { get; set; }

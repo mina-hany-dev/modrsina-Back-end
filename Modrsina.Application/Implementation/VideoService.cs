@@ -1,6 +1,7 @@
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
 using Modrsina.Application.Interface;
+using Modrsina.Application.Mappers;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
@@ -75,7 +76,7 @@ namespace Modrsina.Application.Implementation
             var video = new Vedio(
                 file.FileName,
                 videoId,
-                0,
+                await ReadDurationAsync(videoId),
                 order,
                 courseId);
 
@@ -198,7 +199,7 @@ namespace Modrsina.Application.Implementation
             var video = new Vedio(
                 ticket.Title,
                 ticket.VideoId,
-                0,
+                await ReadDurationAsync(ticket.VideoId),
                 order,
                 ticket.CourseId,
                 dto.Description);
@@ -269,6 +270,137 @@ namespace Modrsina.Application.Implementation
                 DurationInSeconds = video.DurationInSeconds,
                 Views = video.Views
             };
+        }
+
+        public async Task<List<VideoManagementDto>> GetCourseVideosAsync(
+            int courseId)
+        {
+            await GetOwnedCourseAsync(courseId);
+
+            var videos = await _vedioRepo.GetByCourseIdAsync(courseId);
+
+            return VideoMapper.ToManagementDtoList(videos);
+        }
+
+        public async Task<VideoManagementDto> UpdateAsync(UpdateVideoDto dto)
+        {
+            var video = await GetOwnedVideoAsync(dto.PublicId);
+
+            try
+            {
+                video.UpdateDetails(dto.Title, dto.Description);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new BadRequestException(ex.Message);
+            }
+
+            await _vedioRepo.UpdateAsync(video);
+            await _unitOfWork.SaveChangesAsync();
+
+            return VideoMapper.ToManagementDto(video);
+        }
+
+        public async Task<List<VideoManagementDto>> ReorderAsync(
+            ReorderVideosDto dto)
+        {
+            await GetOwnedCourseAsync(dto.CourseId);
+
+            var videos = await _vedioRepo.GetByCourseIdAsync(dto.CourseId);
+
+            if (dto.PublicIds.Count != videos.Count ||
+                dto.PublicIds.Distinct().Count() != dto.PublicIds.Count)
+            {
+                throw new BadRequestException(
+                    "Send every video of the course once, in the new order.");
+            }
+
+            var ordered = new List<Vedio>();
+
+            for (var index = 0; index < dto.PublicIds.Count; index++)
+            {
+                var video = await _vedioRepo.GetByPublicIdAsync(dto.PublicIds[index]);
+
+                if (video is null || video.CourseId != dto.CourseId)
+                    throw new BadRequestException(
+                        "A video does not belong to this course.");
+
+                video.ChangeOrder(index);
+
+                await _vedioRepo.UpdateAsync(video);
+
+                ordered.Add(video);
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return VideoMapper.ToManagementDtoList(ordered);
+        }
+
+        public async Task<VideoManagementDto> SetActiveAsync(
+            SetVideoActiveDto dto)
+        {
+            var video = await GetOwnedVideoAsync(dto.PublicId);
+
+            if (dto.IsActive)
+                video.Activate();
+            else
+                video.Deactivate();
+
+            await _vedioRepo.UpdateAsync(video);
+            await _unitOfWork.SaveChangesAsync();
+
+            return VideoMapper.ToManagementDto(video);
+        }
+
+        public async Task DeleteAsync(Guid publicId)
+        {
+            var video = await GetOwnedVideoAsync(publicId);
+
+            await _vedioRepo.DeleteAsync(video);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        private async Task<int> ReadDurationAsync(string videoId)
+        {
+            try
+            {
+                var duration = await _bunnyStreamService
+                    .GetVideoDurationAsync(videoId);
+
+                return duration > 0 ? duration : 0;
+            }
+            catch (HttpRequestException)
+            {
+                return 0;
+            }
+        }
+
+        private async Task<Course> GetOwnedCourseAsync(int courseId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await _courseRepo.GetCourseByIdAsync(courseId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.TeacherId != teacherId)
+                throw new ForbiddenException("You do not own this course.");
+
+            return course;
+        }
+
+        private async Task<Vedio> GetOwnedVideoAsync(Guid publicId)
+        {
+            var video = await _vedioRepo.GetByPublicIdAsync(publicId);
+
+            if (video is null)
+                throw new NotFoundException("Video not found.");
+
+            await GetOwnedCourseAsync(video.CourseId);
+
+            return video;
         }
 
         private static VideoUploadResultDto ToUploadResult(Vedio video)

@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Modrsina.Application.Interface;
@@ -21,6 +21,12 @@ namespace Modrsina.Filters
             ActionExecutingContext context,
             ActionExecutionDelegate next)
         {
+            if (context.HttpContext.User?.Identity?.IsAuthenticated != true)
+            {
+                await next();
+                return;
+            }
+
             int userId = _jwtTokenService.GetIdByJwt();
 
             bool isDeleted = await _userAccessService.IsDeletedAsync(userId);

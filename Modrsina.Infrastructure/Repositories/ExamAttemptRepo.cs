@@ -38,5 +38,23 @@ namespace Modrsina.Infrastructure.Repositories
                 .OrderByDescending(x => x.SubmittedAt)
                 .ToListAsync();
         }
+
+        public async Task<List<ExamAttempt>> GetByExamAsync(int examId)
+        {
+            return await _context.ExamAttempts
+                .AsNoTracking()
+                .Include(x => x.Student)
+                .Where(x => x.ExamId == examId)
+                .OrderByDescending(x => x.Score)
+                .ThenBy(x => x.SubmittedAt)
+                .ToListAsync();
+        }
+
+        public async Task<int> CountAsync(int examId, int studentId)
+        {
+            return await _context.ExamAttempts
+                .AsNoTracking()
+                .CountAsync(x => x.ExamId == examId && x.StudentId == studentId);
+        }
     }
 }

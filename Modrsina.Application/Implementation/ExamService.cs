@@ -16,7 +16,8 @@ namespace Modrsina.Application.Implementation
         IUnitOfWork unitOfWork,
         IUserRepo userRepo,
         ICourseEnrollmentRepo enrollmentRepo,
-        IExamAttemptRepo examAttemptRepo) : IExamService
+        IExamAttemptRepo examAttemptRepo,
+        IExamAttemptTokenService attemptTokenService) : IExamService
     {
         private readonly IJwtTokenService _jwtTokenService = jwtTokenService;
         private readonly IExam _exam = exam;
@@ -26,8 +27,12 @@ namespace Modrsina.Application.Implementation
         private readonly IUserRepo _userRepo = userRepo;
         private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
         private readonly IExamAttemptRepo _examAttemptRepo = examAttemptRepo;
+        private readonly IExamAttemptTokenService _attemptTokenService = attemptTokenService;
 
-        public async Task AddAsync(AddExamDto examDto)
+        private const int AttemptsAllowedPerStudent = 1;
+        private const int AttemptGraceMinutes = 2;
+
+        public async Task<Examdto> AddAsync(AddExamDto examDto)
         {
             int userId = _jwtTokenService.GetIdByJwt();
 
@@ -49,6 +54,8 @@ namespace Modrsina.Application.Implementation
             await _exam.AddAsync(exam);
 
             await _unitOfWork.SaveChangesAsync();
+
+            return ExamMapper.ToDto(exam);
         }
 
         public async Task AddQuestionToExam(QuestionRequest questionRequest)
@@ -86,6 +93,14 @@ namespace Modrsina.Application.Implementation
             }
 
             await _questionRepo.AddQuestionsAsync(questions);
+
+            var all = await _questionRepo.GetByExamIdAsync(questionRequest.examId);
+
+            exam.UpdateTotalMarks(all.Sum(x => x.QuestionDegree));
+
+            await _exam.UpdateAsync(exam);
+
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task<ExamForStudentDto> GetExamForStudentAsync(int examId)
@@ -94,7 +109,19 @@ namespace Modrsina.Application.Implementation
 
             var exam = await GetExamForStudentOrThrowAsync(examId, student);
 
+            await EnsureAttemptsLeftAsync(exam.Id, student.Id);
+
             var questions = await _questionRepo.GetByExamIdAsync(examId);
+
+            var expiresAt = DateTimeOffset.UtcNow.AddMinutes(
+                exam.DurationInMinutes + AttemptGraceMinutes);
+
+            var ticket = new ExamAttemptTicket
+            {
+                ExamId = exam.Id,
+                StudentId = student.Id,
+                ExpiresAt = expiresAt
+            };
 
             return new ExamForStudentDto
             {
@@ -102,6 +129,8 @@ namespace Modrsina.Application.Implementation
                 Title = exam.Title,
                 Description = exam.Description,
                 DurationInMinutes = exam.DurationInMinutes,
+                AttemptToken = _attemptTokenService.Create(ticket),
+                ExpireAt = expiresAt.ToUnixTimeSeconds(),
                 Questions = questions.Select(ToQuestionDto).ToList()
             };
         }
@@ -142,6 +171,10 @@ namespace Modrsina.Application.Implementation
                         $"Option {answer.SelectedOptionId} does not belong to question {question.Id}.");
                 }
             }
+
+            await EnsureAttemptsLeftAsync(exam.Id, student.Id);
+
+            EnsureAttemptIsOnTime(dto.AttemptToken, exam.Id, student.Id);
 
             var attempt = ExamAttempt.Create(
                 exam.Id,
@@ -203,6 +236,201 @@ namespace Modrsina.Application.Implementation
                     .OrderBy(x => x.QuestionId)
                     .Select(ToReviewQuestion)
                     .ToList()
+            };
+        }
+
+        public async Task<List<Examdto>> GetCourseExamsAsync(Guid coursePublicId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await GetOwnedCourseAsync(coursePublicId, teacherId);
+
+            var exams = await _exam.GetByCourseIdAsync(course.Id);
+
+            return exams
+                .OrderByDescending(x => x.CreatedAt)
+                .Select(ExamMapper.ToDto)
+                .ToList();
+        }
+
+        public async Task<ExamDetailsDto> GetExamDetailsAsync(Guid publicId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var exam = await GetOwnedExamAsync(publicId, teacherId);
+
+            var questions = await _questionRepo.GetByExamIdAsync(exam.Id);
+
+            return new ExamDetailsDto
+            {
+                Exam = ExamMapper.ToDto(exam),
+                Questions = questions.Select(ToQuestionDto).ToList()
+            };
+        }
+
+        public async Task<Examdto> UpdateAsync(UpdateExamDto dto)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var exam = await GetOwnedExamAsync(dto.PublicId, teacherId);
+
+            try
+            {
+                exam.UpdateDetails(dto.Title, dto.Description, dto.DurationInMinutes);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new BadRequestException(ex.Message);
+            }
+
+            await _exam.UpdateAsync(exam);
+            await _unitOfWork.SaveChangesAsync();
+
+            return ExamMapper.ToDto(exam);
+        }
+
+        public async Task<Examdto> SetActiveAsync(SetExamActiveDto dto)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var exam = await GetOwnedExamAsync(dto.PublicId, teacherId);
+
+            if (dto.IsActive)
+                exam.Activate();
+            else
+                exam.Deactivate();
+
+            await _exam.UpdateAsync(exam);
+            await _unitOfWork.SaveChangesAsync();
+
+            return ExamMapper.ToDto(exam);
+        }
+
+        public async Task DeleteAsync(Guid publicId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var exam = await GetOwnedExamAsync(publicId, teacherId);
+
+            var attempts = await _examAttemptRepo.GetByExamAsync(exam.Id);
+
+            if (attempts.Count > 0)
+                throw new BadRequestException(
+                    "This exam has attempts. Close it instead of deleting it.");
+
+            var questions = await _questionRepo.GetByExamIdAsync(exam.Id);
+
+            foreach (var question in questions)
+                await _questionRepo.DeleteAsync(question.Id);
+
+            await _exam.DeleteAsync(exam.Id);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<ExamResultsDto> GetResultsAsync(Guid publicId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var exam = await GetOwnedExamAsync(publicId, teacherId);
+
+            var attempts = await _examAttemptRepo.GetByExamAsync(exam.Id);
+
+            return new ExamResultsDto
+            {
+                PublicId = exam.PublicId,
+                Title = exam.Title,
+                TotalMarks = exam.TotalMarks,
+                Attempts = attempts.Select(ToAttemptResult).ToList()
+            };
+        }
+
+        private async Task<int> GetCurrentTeacherIdAsync()
+        {
+            var userId = _jwtTokenService.GetIdByJwt();
+
+            var user = await _userRepo.GetByIdAsync(userId);
+
+            if (user is not Teacher)
+                throw new ForbiddenException("Teacher account required.");
+
+            return userId;
+        }
+
+        private async Task<Course> GetOwnedCourseAsync(
+            Guid publicId,
+            int teacherId)
+        {
+            var course = await _course.GetCourseByPublicIdAsync(publicId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.TeacherId != teacherId)
+                throw new ForbiddenException(
+                    "You are not authorized to manage this course.");
+
+            return course;
+        }
+
+        private async Task<Exam> GetOwnedExamAsync(
+            Guid publicId,
+            int teacherId)
+        {
+            var exam = await _exam.GetByPublicIdAsync(publicId);
+
+            if (exam is null)
+                throw new NotFoundException("Exam not found.");
+
+            var course = await _course.GetCourseByIdAsync(exam.CourseId);
+
+            if (course is null || course.TeacherId != teacherId)
+                throw new ForbiddenException(
+                    "You are not authorized to manage this exam.");
+
+            return exam;
+        }
+
+        private async Task EnsureAttemptsLeftAsync(int examId, int studentId)
+        {
+            var used = await _examAttemptRepo.CountAsync(examId, studentId);
+
+            if (used >= AttemptsAllowedPerStudent)
+                throw new BadRequestException(
+                    "You have already submitted this exam.");
+        }
+
+        private void EnsureAttemptIsOnTime(
+            string attemptToken,
+            int examId,
+            int studentId)
+        {
+            if (string.IsNullOrWhiteSpace(attemptToken))
+                throw new BadRequestException(
+                    "Start the exam before submitting your answers.");
+
+            var ticket = _attemptTokenService.Read(attemptToken);
+
+            if (ticket is null ||
+                ticket.ExamId != examId ||
+                ticket.StudentId != studentId)
+            {
+                throw new BadRequestException("Invalid exam session.");
+            }
+
+            if (ticket.ExpiresAt <= DateTimeOffset.UtcNow)
+                throw new BadRequestException("The exam time is over.");
+        }
+
+        private static ExamAttemptResultDto ToAttemptResult(ExamAttempt attempt)
+        {
+            return new ExamAttemptResultDto
+            {
+                PublicId = attempt.PublicId,
+                StudentName = $"{attempt.Student.FirstName} {attempt.Student.LastName}",
+                StudentPhone = attempt.Student.PhoneNumber,
+                Score = attempt.Score,
+                TotalMarks = attempt.TotalMarks,
+                SubmittedAt = attempt.SubmittedAt
             };
         }
 

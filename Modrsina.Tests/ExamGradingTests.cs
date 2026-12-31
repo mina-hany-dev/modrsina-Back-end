@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Exceptions;
+using Modrsina.Application.Interface;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using Modrsina.Domain.enums;
@@ -79,6 +80,15 @@ namespace Modrsina.Tests
             return (correct.Id, mcq.Id, tf.Id);
         }
 
+        private static async Task<string> StartExamAsync(
+            TestServices services,
+            int examId)
+        {
+            var exam = await services.ExamService.GetExamForStudentAsync(examId);
+
+            return exam.AttemptToken;
+        }
+
         [Fact]
         public async Task Submit_ScoresAutomatically()
         {
@@ -90,6 +100,7 @@ namespace Modrsina.Tests
 
             var result = await services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
             {
+                AttemptToken = await StartExamAsync(services, exam.Id),
                 Answers =
                 {
                     new SubmitAnswerDto
@@ -121,6 +132,7 @@ namespace Modrsina.Tests
 
             await services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
             {
+                AttemptToken = await StartExamAsync(services, exam.Id),
                 Answers =
                 {
                     new SubmitAnswerDto
@@ -141,7 +153,7 @@ namespace Modrsina.Tests
         }
 
         [Fact]
-        public async Task Submit_AllowsAnotherAttempt()
+        public async Task Submit_RejectsSecondAttempt()
         {
             await using var db = new TestDatabase();
             var (_, student, exam) = await SetupAsync(db);
@@ -151,6 +163,7 @@ namespace Modrsina.Tests
 
             var submit = new SubmitExamDto
             {
+                AttemptToken = await StartExamAsync(services, exam.Id),
                 Answers =
                 {
                     new SubmitAnswerDto
@@ -162,12 +175,94 @@ namespace Modrsina.Tests
             };
 
             await services.ExamService.SubmitAsync(exam.Id, submit);
-            await services.ExamService.SubmitAsync(exam.Id, submit);
+
+            await Assert.ThrowsAsync<BadRequestException>(() =>
+                services.ExamService.SubmitAsync(exam.Id, submit));
 
             var attempts = await services.ExamService.GetMyAttemptsAsync(exam.Id);
 
-            Assert.Equal(2, attempts.Count);
-            Assert.All(attempts, x => Assert.Equal(3, x.Score));
+            Assert.Single(attempts);
+            Assert.Equal(3, attempts[0].Score);
+        }
+
+        [Fact]
+        public async Task Submit_RejectsWhenTheTimeIsOver()
+        {
+            await using var db = new TestDatabase();
+            var (_, student, exam) = await SetupAsync(db);
+            var ids = GetQuestionIds(db);
+
+            var services = new TestServices(db, student.Id);
+
+            var expired = services.ExamAttemptToken.Create(new ExamAttemptTicket
+            {
+                ExamId = exam.Id,
+                StudentId = student.Id,
+                ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+            });
+
+            await Assert.ThrowsAsync<BadRequestException>(() =>
+                services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
+                {
+                    AttemptToken = expired,
+                    Answers =
+                    {
+                        new SubmitAnswerDto
+                        {
+                            QuestionId = ids.tfQuestionId,
+                            TrueFalseAnswer = false
+                        }
+                    }
+                }));
+        }
+
+        [Fact]
+        public async Task Submit_RejectsWithoutAnAttemptToken()
+        {
+            await using var db = new TestDatabase();
+            var (_, student, exam) = await SetupAsync(db);
+            var ids = GetQuestionIds(db);
+
+            var services = new TestServices(db, student.Id);
+
+            await Assert.ThrowsAsync<BadRequestException>(() =>
+                services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
+                {
+                    Answers =
+                    {
+                        new SubmitAnswerDto
+                        {
+                            QuestionId = ids.tfQuestionId,
+                            TrueFalseAnswer = false
+                        }
+                    }
+                }));
+        }
+
+        [Fact]
+        public async Task GetExamForStudent_RejectsAfterTheAttemptIsUsed()
+        {
+            await using var db = new TestDatabase();
+            var (_, student, exam) = await SetupAsync(db);
+            var ids = GetQuestionIds(db);
+
+            var services = new TestServices(db, student.Id);
+
+            await services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
+            {
+                AttemptToken = await StartExamAsync(services, exam.Id),
+                Answers =
+                {
+                    new SubmitAnswerDto
+                    {
+                        QuestionId = ids.tfQuestionId,
+                        TrueFalseAnswer = false
+                    }
+                }
+            });
+
+            await Assert.ThrowsAsync<BadRequestException>(() =>
+                services.ExamService.GetExamForStudentAsync(exam.Id));
         }
 
         [Fact]
@@ -278,6 +373,7 @@ namespace Modrsina.Tests
 
             var submitted = await services.ExamService.SubmitAsync(exam.Id, new SubmitExamDto
             {
+                AttemptToken = await StartExamAsync(services, exam.Id),
                 Answers =
                 {
                     new SubmitAnswerDto
@@ -325,6 +421,7 @@ namespace Modrsina.Tests
                 exam.Id,
                 new SubmitExamDto
                 {
+                    AttemptToken = await StartExamAsync(studentServices, exam.Id),
                     Answers =
                     {
                         new SubmitAnswerDto

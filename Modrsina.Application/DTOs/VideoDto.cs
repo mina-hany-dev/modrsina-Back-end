@@ -39,4 +39,37 @@ namespace Modrsina.Application.DTOs
         public string UploadToken { get; set; } = string.Empty;
         public string? Description { get; set; }
     }
+
+    public class VideoManagementDto
+    {
+        public int Id { get; set; }
+        public Guid PublicId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string VideoId { get; set; } = string.Empty;
+        public int DurationInSeconds { get; set; }
+        public int Order { get; set; }
+        public bool IsActive { get; set; }
+        public int Views { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class UpdateVideoDto
+    {
+        public Guid PublicId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+    }
+
+    public class ReorderVideosDto
+    {
+        public int CourseId { get; set; }
+        public List<Guid> PublicIds { get; set; } = new List<Guid>();
+    }
+
+    public class SetVideoActiveDto
+    {
+        public Guid PublicId { get; set; }
+        public bool IsActive { get; set; }
+    }
 }

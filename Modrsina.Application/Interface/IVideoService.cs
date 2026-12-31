@@ -20,5 +20,15 @@ namespace Modrsina.Application.Interface
         Task<int> SyncDurationAsync(Guid publicId);
 
         Task<VideoWatchDto> GetForStudentAsync(Guid publicId);
+
+        Task<List<VideoManagementDto>> GetCourseVideosAsync(int courseId);
+
+        Task<VideoManagementDto> UpdateAsync(UpdateVideoDto dto);
+
+        Task<List<VideoManagementDto>> ReorderAsync(ReorderVideosDto dto);
+
+        Task<VideoManagementDto> SetActiveAsync(SetVideoActiveDto dto);
+
+        Task DeleteAsync(Guid publicId);
     }
 }

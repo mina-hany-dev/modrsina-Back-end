@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,6 +14,7 @@ namespace Modrsina.Application.Mappers
         {
             return new CourseDto
             {
+                Id = course.Id,
                 Closed = course.Closed,
                 CreatedAt = course.CreatedAt,
                 ImgPath = course.ImgPath,

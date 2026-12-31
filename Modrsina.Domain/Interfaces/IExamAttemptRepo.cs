@@ -11,5 +11,9 @@ namespace Modrsina.Domain.Interfaces
         Task<List<ExamAttempt>> GetByExamAndStudentAsync(
             int examId,
             int studentId);
+
+        Task<List<ExamAttempt>> GetByExamAsync(int examId);
+
+        Task<int> CountAsync(int examId, int studentId);
     }
 }

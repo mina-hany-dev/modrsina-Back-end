@@ -25,6 +25,7 @@ namespace Modrsina.Tests
         public FakeFileStorageService FileStorage { get; }
         public FakeBunnyStreamService BunnyStream { get; }
         public IUploadTokenService UploadToken { get; }
+        public IExamAttemptTokenService ExamAttemptToken { get; }
         public VideoService VideoService { get; }
         public PurchaseRequestService PurchaseRequestService { get; }
         public WalletService WalletService { get; }
@@ -35,6 +36,17 @@ namespace Modrsina.Tests
         {
             Db = db;
             Jwt = new FakeJwtTokenService(userId);
+
+            var tokenConfiguration = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["JwtSettings:SecretKey"] = "test-secret-key-for-video-uploads"
+                })
+                .Build();
+
+            UploadToken = new UploadTokenService(tokenConfiguration);
+
+            ExamAttemptToken = new ExamAttemptTokenService(tokenConfiguration);
 
             TeacherCodeService = new TeacherCodeService(db.TeacherCodes, db.UnitOfWork);
             AffiliateService = new AffliateService(
@@ -75,7 +87,8 @@ namespace Modrsina.Tests
                 db.UnitOfWork,
                 db.TeacherLevels,
                 db.Exams,
-                db.CourseEnrollments);
+                db.CourseEnrollments,
+                db.Vedios);
 
             CodeCourseService = new CodeCourseService(
                 db.CourseCodes,
@@ -93,7 +106,8 @@ namespace Modrsina.Tests
                 db.UnitOfWork,
                 db.Users,
                 db.CourseEnrollments,
-                db.ExamAttempts);
+                db.ExamAttempts,
+                ExamAttemptToken);
 
             StudentService = new StudentService(
                 db.UnitOfWork,
@@ -119,13 +133,6 @@ namespace Modrsina.Tests
             FileStorage = new FakeFileStorageService();
             BunnyStream = new FakeBunnyStreamService();
 
-            UploadToken = new UploadTokenService(
-                new ConfigurationBuilder()
-                    .AddInMemoryCollection(new Dictionary<string, string?>
-                    {
-                        ["JwtSettings:SecretKey"] = "test-secret-key-for-video-uploads"
-                    })
-                    .Build());
 
             VideoService = new VideoService(
                 BunnyStream,

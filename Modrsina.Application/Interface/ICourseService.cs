@@ -10,5 +10,6 @@ namespace Modrsina.Application.Interface
         Task<CourseDto> UpdateAsync(UpdateCourseDto dto);
         Task DeleteAsync(Guid publicId);
         Task<List<CourseDto>> GetEnrolledCoursesAsync();
+        Task<CourseDetailsDto> GetCourseDetailsAsync(Guid publicId);
     }
 }

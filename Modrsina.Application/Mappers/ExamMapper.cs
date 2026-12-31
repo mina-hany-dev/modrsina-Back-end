@@ -1,4 +1,4 @@
-﻿using Modrsina.Application.DTOs;
+using Modrsina.Application.DTOs;
 using Modrsina.Domain.Entities.Modrsina.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,9 @@ namespace Modrsina.Application.Mappers
         {
             return new Examdto
             {
+                Id = exam.Id,
                 PublicId = exam.PublicId,
+                CourseId = exam.CourseId,
                 Title = exam.Title,
                 Description = exam.Description,
                 TotalMarks = exam.TotalMarks,

@@ -15,7 +15,8 @@ namespace Modrsina.Application.Implementation
         IUnitOfWork unitOfWork,
         ITeacherLevel teacherLevel,
         IExam exam,
-        ICourseEnrollmentRepo enrollmentRepo) : ICourseService
+        ICourseEnrollmentRepo enrollmentRepo,
+        IVedioRepo vedioRepo) : ICourseService
     {
         private readonly ICourse _courseRepo = course;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
@@ -24,6 +25,7 @@ namespace Modrsina.Application.Implementation
         private readonly ITeacherLevel _teacherLevel = teacherLevel;
         private readonly IExam _exam = exam;
         private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
+        private readonly IVedioRepo _vedioRepo = vedioRepo;
 
         public async Task<CourseDto> AddCourseAsync(AddCourseDto dto)
         {
@@ -145,6 +147,61 @@ namespace Modrsina.Application.Implementation
             }
 
             return courses;
+        }
+
+        public async Task<CourseDetailsDto> GetCourseDetailsAsync(Guid publicId)
+        {
+            var userId = _jwtService.GetIdByJwt();
+
+            var user = await _userrepo.GetByIdAsync(userId);
+
+            if (user is null)
+                throw new NotFoundException("User Not Found");
+
+            var course = await _courseRepo.GetCourseByPublicIdAsync(publicId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            var isOwner = user is Teacher && course.TeacherId == userId;
+
+            if (!isOwner)
+            {
+                if (user is not Student)
+                    throw new ForbiddenException("Not Accessable");
+
+                var isEnrolled = await _enrollmentRepo
+                    .ExistsAsync(course.Id, userId);
+
+                if (!isEnrolled)
+                    throw new ForbiddenException(
+                        "You are not enrolled in this course.");
+            }
+
+            var videos = await _vedioRepo.GetByCourseIdAsync(course.Id);
+
+            var exams = await _exam.GetByCourseIdAsync(course.Id);
+
+            return new CourseDetailsDto
+            {
+                Id = course.Id,
+                PublicId = course.PublicId,
+                Title = course.Title,
+                Description = course.Description,
+                CreatedAt = course.CreatedAt,
+                LastUpdatedAt = course.LastUpdatedAt,
+                IsBlocked = course.IsBlocked,
+                Closed = course.Closed,
+                ImgPath = course.ImgPath,
+                price = course.Price,
+                Level = course.Level,
+                Videos = VideoMapper.ToManagementDtoList(
+                    videos.Where(x => isOwner || x.IsActive)),
+                Exams = exams
+                    .Where(x => isOwner || x.IsActive)
+                    .Select(ExamMapper.ToDto)
+                    .ToList()
+            };
         }
 
         private async Task<int> GetCurrentTeacherIdAsync()

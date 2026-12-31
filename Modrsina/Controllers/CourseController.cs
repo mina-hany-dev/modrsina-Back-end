@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Application.DTOs;
 using Modrsina.Application.Interface;
@@ -34,6 +34,14 @@ namespace Modrsina.Controllers
         {
             await _courseService.DeleteAsync(publicId);
             return NoContent();
+        }
+
+        [Authorize(Roles = "Teacher,Student")]
+        [HttpGet("{publicId:guid}")]
+        public async Task<IActionResult> GetCourse(Guid publicId)
+        {
+            var result = await _courseService.GetCourseDetailsAsync(publicId);
+            return Ok(result);
         }
 
         // Student Actions 
