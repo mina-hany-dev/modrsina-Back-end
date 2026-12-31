@@ -31,6 +31,8 @@ namespace Modrsina.Tests
         public WalletService WalletService { get; }
         public AdditionService AdditionService { get; }
         public AcademicYearService AcademicYearService { get; }
+        public AdminService AdminService { get; }
+        public PlanService PlanService { get; }
 
         public TestServices(TestDatabase db, int userId)
         {
@@ -89,6 +91,18 @@ namespace Modrsina.Tests
                 db.Exams,
                 db.CourseEnrollments,
                 db.Vedios);
+
+            AdminService = new AdminService(
+                db.Users,
+                Jwt,
+                new PasswordHasher(),
+                db.UnitOfWork);
+
+            PlanService = new PlanService(
+                db.PlanRepository,
+                db.Users,
+                Jwt,
+                db.UnitOfWork);
 
             CodeCourseService = new CodeCourseService(
                 db.CourseCodes,

@@ -1,4 +1,4 @@
-﻿
+
 using System.Text.Json;
 using Modrsina.Application.Exceptions;
 
@@ -49,11 +49,7 @@ public class ExceptionMiddleware
                 statusCode,
                 message = ex is AppException
                     ? ex.Message
-                    : "An unexpected error occurred.",
-                details = _environment.IsDevelopment()
-                    && ex is not AppException
-                        ? ex.Message.ToString()
-                        : null
+                    : "An unexpected error occurred."
             };
 
             await context.Response.WriteAsync(

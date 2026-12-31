@@ -7,6 +7,7 @@ using Modrsina.Application.Implementation.DashboardImplementation;
 using Modrsina.Application.Interface;
 using Modrsina.Application.Interface.DashboardInterfaces;
 using Modrsina.Domain.Interfaces;
+using Modrsina.Infrastructure.Data;
 using Modrsina.Infrastructure.DependencyInjection;
 using Modrsina.Infrastructure.Repositories;
 using Modrsina.Infrastructure.ServiceImplementation;
@@ -14,6 +15,8 @@ using Modrsina.Infrastructure.Services;
 using Modrsina.Filters;
 using Modrsina.Middlewares;
 using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 namespace Modrsina
@@ -150,6 +153,8 @@ namespace Modrsina
             builder.Services.AddScoped<IWalletService, WalletService>();
             builder.Services.AddScoped<IAdditionService, AdditionService>();
             builder.Services.AddScoped<IAcademicYearService, AcademicYearService>();
+            builder.Services.AddScoped<IAdminService, AdminService>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
             builder.Services.AddScoped<IUploadTokenService, UploadTokenService>();
 
@@ -157,6 +162,30 @@ namespace Modrsina
             // Controllers & Swagger
             builder.Services.AddControllers(options =>
                 options.Filters.AddService<DeletedUserFilter>());
+
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
+            {
+                options.InvalidModelStateResponseFactory = context =>
+                {
+                    var message = string.Join(
+                        " ",
+                        context.ModelState.Values
+                            .SelectMany(x => x.Errors)
+                            .Select(x => x.ErrorMessage)
+                            .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+                    return new ObjectResult(new
+                    {
+                        statusCode = StatusCodes.Status400BadRequest,
+                        message = string.IsNullOrWhiteSpace(message)
+                            ? "The request is not valid."
+                            : message
+                    })
+                    {
+                        StatusCode = StatusCodes.Status400BadRequest
+                    };
+                };
+            });
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
             {
@@ -224,6 +253,33 @@ namespace Modrsina
             app.UseAuthorization();
             app.UseRateLimiter();
             app.MapControllers();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider
+                    .GetRequiredService<ModrsinadbContext>();
+
+                if (context.Database.IsSqlServer())
+                    context.Database.Migrate();
+
+                var seederLogger = scope.ServiceProvider
+                    .GetRequiredService<ILogger<Program>>();
+
+                try
+                {
+                    AdminSeeder.SeedAsync(
+                            context,
+                            scope.ServiceProvider.GetRequiredService<IPasswordHasher>(),
+                            app.Configuration,
+                            seederLogger)
+                        .GetAwaiter()
+                        .GetResult();
+                }
+                catch (Exception ex)
+                {
+                    seederLogger.LogError(ex, "Seeding the first admin failed.");
+                }
+            }
 
             app.Run();
         }

@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 using Modrsina.Domain.enums;
 
@@ -47,6 +47,19 @@ namespace Modrsina.Domain.Entities
                 throw new ArgumentException("Price cannot be negative.");
 
             Price = price;
+        }
+
+        public void UpdateDetails(int count, decimal price, AdditionType additionType)
+        {
+            if (count <= 0)
+                throw new ArgumentException("Count must be greater than zero.");
+
+            if (price < 0)
+                throw new ArgumentException("Price cannot be negative.");
+
+            Count = count;
+            Price = price;
+            AdditionType = additionType;
         }
     }
 }

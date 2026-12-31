@@ -1,4 +1,4 @@
-﻿using Modrsina.Domain.enums;
+using Modrsina.Domain.enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace Modrsina.Domain.Entities
@@ -63,6 +63,24 @@ namespace Modrsina.Domain.Entities
             RefToken = refToken;
             RefTokenExpiresAt = expiresAt;
         }
+        public static UserBase CreateAdmin(
+            string firstName,
+            string lastName,
+            string phoneNumber,
+            string email,
+            string country,
+            string hashPassword)
+        {
+            return new UserBase(
+                firstName,
+                lastName,
+                phoneNumber,
+                Roles.Admin,
+                email,
+                country,
+                hashPassword);
+        }
+
         public void ToggleDeleteUser()
         {
             IsDeleted = !IsDeleted;

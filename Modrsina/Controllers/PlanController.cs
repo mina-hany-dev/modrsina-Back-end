@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Modrsina.Adapters;
 using Modrsina.Application.DTOs;
@@ -9,11 +9,46 @@ namespace Modrsina.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class PlanController(IPurchaseRequestService planRequestService) : ControllerBase
+    public class PlanController(
+        IPurchaseRequestService planRequestService,
+        IPlanService planService) : ControllerBase
     {
         private readonly IPurchaseRequestService _purchaseRequestService = planRequestService;
+        private readonly IPlanService _planService = planService;
 
         // Admin Actions
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetPlans()
+        {
+            var result = await _planService.GetAllAsync();
+            return Ok(result);
+        }
+
+        [HttpPost("plan")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CreatePlan([FromBody] AddPlanDto dto)
+        {
+            var result = await _planService.CreateAsync(dto);
+            return Ok(result);
+        }
+
+        [HttpPut("plan")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdatePlan([FromBody] UpdatePlanDto dto)
+        {
+            var result = await _planService.UpdateAsync(dto);
+            return Ok(result);
+        }
+
+        [HttpDelete("plan/{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeletePlan(int id)
+        {
+            await _planService.DeleteAsync(id);
+            return NoContent();
+        }
+
         [HttpPost("/Approve/{RequestId}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ApproveBuyRequest(int RequestId)

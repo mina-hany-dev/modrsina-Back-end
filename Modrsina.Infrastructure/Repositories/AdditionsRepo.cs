@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -32,5 +32,17 @@ namespace Modrsina.Infrastructure.Repositories
                 .OrderBy(x => x.Id)
                 .ToListAsync();
         }
-    }
+    
+        public Task UpdateAsync(Additions addition)
+        {
+            _context.Additions.Update(addition);
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(Additions addition)
+        {
+            _context.Additions.Remove(addition);
+            return Task.CompletedTask;
+        }
+}
 }

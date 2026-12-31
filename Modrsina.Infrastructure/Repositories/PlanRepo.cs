@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Modrsina.Domain.Entities;
 using Modrsina.Domain.Interfaces;
 using Modrsina.Infrastructure.Data;
@@ -51,6 +51,14 @@ namespace Modrsina.Infrastructure.Repositories
             return await _context.Plans
                 .FirstOrDefaultAsync(x => x.Id == Id);
         }
+        public async Task<List<Plans>> GetAllAsync()
+        {
+            return await _context.Plans
+                .AsNoTracking()
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+        }
+
         public async Task<bool> CheckIfPlanisDefaltPlan(int PlanId)
         {
             return await _context.Plans
