@@ -132,16 +132,6 @@ namespace Modrsina.Domain.Entities
             MustChangePassword = false;
         }
 
-        public void RequirePasswordChange()
-        {
-            MustChangePassword = true;
-        }
-
-        public void ClearPasswordChangeRequirement()
-        {
-            MustChangePassword = false;
-        }
-
         public void UpdateRefreshToken(string? refToken)
         {
             RefToken = refToken;

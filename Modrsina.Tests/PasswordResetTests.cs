@@ -10,38 +10,6 @@ namespace Modrsina.Tests
     public class PasswordResetTests
     {
         [Fact]
-        public async Task AdminIssuesATemporaryPasswordThatMustBeChanged()
-        {
-            await using var db = new TestDatabase();
-            var teacher = await db.AddTeacherAsync();
-            var admin = await db.AddAdminAsync();
-
-            var services = new TestServices(db, admin.Id);
-
-            var result = await services.PasswordResetService
-                .IssueTemporaryPasswordAsync(teacher.PublicId);
-
-            var hasher = new PasswordHasher();
-
-            Assert.True(result.MustChangePassword);
-            Assert.True(hasher.CheckPassword(result.TemporaryPassword, teacher.HashPassword));
-            Assert.True(teacher.MustChangePassword);
-        }
-
-        [Fact]
-        public async Task IssuingATemporaryPassword_RejectsATeacherCaller()
-        {
-            await using var db = new TestDatabase();
-            var teacher = await db.AddTeacherAsync();
-
-            var services = new TestServices(db, teacher.Id);
-
-            await Assert.ThrowsAsync<ForbiddenException>(() =>
-                services.PasswordResetService
-                    .IssueTemporaryPasswordAsync(teacher.PublicId));
-        }
-
-        [Fact]
         public async Task Confirm_SetsTheNewPasswordOnce()
         {
             await using var db = new TestDatabase();

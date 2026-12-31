@@ -247,26 +247,13 @@ namespace Modrsina.Tests
         }
 
         [Fact]
-        public async Task PasswordResetEndpoints_Work()
+        public async Task PasswordResetConfirm_RejectsAnInvalidToken()
         {
             await using var connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
 
             using var factory = CreateFactory(connection);
-            var (admin, teacher, _) = await SeedAsync(factory);
-
-            var adminClient = ClientWith(factory, TokenFor(factory, admin.Id, "Admin"));
-
-            var issued = await adminClient.PostAsync(
-                $"/api/PasswordReset/teacher/{teacher.PublicId}", null);
-
-            Assert.Equal(HttpStatusCode.OK, issued.StatusCode);
-
-            var body = await issued.Content.ReadFromJsonAsync<TemporaryPasswordBody>();
-
-            Assert.NotNull(body);
-            Assert.True(body!.MustChangePassword);
-            Assert.False(string.IsNullOrWhiteSpace(body.TemporaryPassword));
+            await SeedAsync(factory);
 
             var anonymous = ClientWith(factory, null);
 
@@ -279,10 +266,5 @@ namespace Modrsina.Tests
             Assert.Equal(HttpStatusCode.BadRequest, confirm.StatusCode);
         }
 
-        private sealed class TemporaryPasswordBody
-        {
-            public string TemporaryPassword { get; set; } = string.Empty;
-            public bool MustChangePassword { get; set; }
-        }
     }
 }

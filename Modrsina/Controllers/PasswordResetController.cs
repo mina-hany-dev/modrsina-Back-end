@@ -12,16 +12,6 @@ namespace Modrsina.Controllers
     {
         private readonly IPasswordResetService _passwordResetService = passwordResetService;
 
-        [Authorize(Roles = "Admin")]
-        [HttpPost("teacher/{publicId:guid}")]
-        public async Task<IActionResult> IssueTemporaryPassword(Guid publicId)
-        {
-            var result = await _passwordResetService
-                .IssueTemporaryPasswordAsync(publicId);
-
-            return Ok(result);
-        }
-
         [HttpPost("confirm")]
         public async Task<IActionResult> Confirm([FromBody] ConfirmPasswordResetDto dto)
         {
