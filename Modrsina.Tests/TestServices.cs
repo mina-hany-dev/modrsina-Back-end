@@ -33,11 +33,15 @@ namespace Modrsina.Tests
         public AcademicYearService AcademicYearService { get; }
         public AdminService AdminService { get; }
         public PlanService PlanService { get; }
+        public PasswordResetService PasswordResetService { get; }
+        public IPasswordResetTokenService PasswordResetToken { get; }
 
         public TestServices(TestDatabase db, int userId)
         {
             Db = db;
             Jwt = new FakeJwtTokenService(userId);
+
+            FileStorage = new FakeFileStorageService();
 
             var tokenConfiguration = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
@@ -90,7 +94,17 @@ namespace Modrsina.Tests
                 db.TeacherLevels,
                 db.Exams,
                 db.CourseEnrollments,
-                db.Vedios);
+                db.Vedios,
+                FileStorage);
+
+            PasswordResetToken = new PasswordResetTokenService(tokenConfiguration);
+
+            PasswordResetService = new PasswordResetService(
+                db.Users,
+                Jwt,
+                new PasswordHasher(),
+                PasswordResetToken,
+                db.UnitOfWork);
 
             AdminService = new AdminService(
                 db.Users,
@@ -140,11 +154,13 @@ namespace Modrsina.Tests
                 db.TeacherStudents,
                 db.TeacherCodes,
                 TeacherCodeService,
+                db.TeacherLevels,
+                new PasswordHasher(),
+                FileStorage,
                 db.UnitOfWork);
 
             UserAccessService = new UserAccessService(db.Users);
 
-            FileStorage = new FakeFileStorageService();
             BunnyStream = new FakeBunnyStreamService();
 
 

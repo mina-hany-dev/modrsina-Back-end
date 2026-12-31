@@ -11,5 +11,7 @@ namespace Modrsina.Domain.Interfaces
         Task<bool> ExistsAsync(int courseId, int studentId);
 
         Task<List<CourseEnrollment>> GetByStudentIdAsync(int studentId);
+
+        Task<List<CourseEnrollment>> GetByCourseIdAsync(int courseId);
     }
 }

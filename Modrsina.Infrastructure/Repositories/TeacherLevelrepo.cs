@@ -34,5 +34,11 @@ namespace Modrsina.Infrastructure.Repositories
                     x.TeacherId == teacherId &&
                     x.Level == level);
         }
-    }
+    
+        public Task DeleteAsync(TeacherLevels teacherLevel)
+        {
+            _context.TeacherLevels.Remove(teacherLevel);
+            return Task.CompletedTask;
+        }
+}
 }

@@ -26,6 +26,7 @@ namespace Modrsina.Domain.Entities
         public DateTime? LastActivity { get; private set; }
         public Affiliate? Affiliate { get; private set; }
         public bool IsDeleted { get; private set; }
+        public bool MustChangePassword { get; private set; }
 
         protected UserBase()
         {
@@ -55,6 +56,7 @@ namespace Modrsina.Domain.Entities
             PublicId = Guid.NewGuid();
             RegisterIn = DateTime.UtcNow;
             IsDeleted = false;
+            MustChangePassword = false;
         }
         public void UpdateRefreshToken(
             string? refToken,
@@ -127,6 +129,17 @@ namespace Modrsina.Domain.Entities
                 throw new ArgumentException("Password hash is required.");
 
             HashPassword = hashPassword;
+            MustChangePassword = false;
+        }
+
+        public void RequirePasswordChange()
+        {
+            MustChangePassword = true;
+        }
+
+        public void ClearPasswordChangeRequirement()
+        {
+            MustChangePassword = false;
         }
 
         public void UpdateRefreshToken(string? refToken)

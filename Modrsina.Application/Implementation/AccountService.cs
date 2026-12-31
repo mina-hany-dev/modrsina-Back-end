@@ -190,7 +190,8 @@ public class AccountService : IAccountService
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,
                 ExpiresAt = refreshTokenExpiresAt,
-                IsFirstLogin = teacher.IsFirstLogin
+                IsFirstLogin = teacher.IsFirstLogin,
+                MustChangePassword = teacher.MustChangePassword
             };
         }
         else
@@ -247,7 +248,8 @@ public class AccountService : IAccountService
             AccessToken = accessToken,
             RefreshToken = newRefreshToken,
             ExpiresAt = refreshTokenExpiresAt,
-            IsFirstLogin = user is Teacher teacher ? teacher.IsFirstLogin : null
+            IsFirstLogin = user is Teacher teacher ? teacher.IsFirstLogin : null,
+            MustChangePassword = user.MustChangePassword
         };
     }
 

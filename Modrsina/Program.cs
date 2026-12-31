@@ -155,6 +155,8 @@ namespace Modrsina
             builder.Services.AddScoped<IAcademicYearService, AcademicYearService>();
             builder.Services.AddScoped<IAdminService, AdminService>();
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
+            builder.Services.AddScoped<IPasswordResetTokenService, PasswordResetTokenService>();
             builder.Services.AddScoped<IFileStorageService, FileStorageService>();
             builder.Services.AddScoped<IUploadTokenService, UploadTokenService>();
 

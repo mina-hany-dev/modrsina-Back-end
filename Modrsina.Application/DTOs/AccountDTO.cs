@@ -44,5 +44,6 @@ namespace Modrsina.Application.DTOs
         public string RefreshToken { get; set; } = null!;
         public DateTime ExpiresAt { get; set; }
         public bool? IsFirstLogin { get; set; }
+        public bool MustChangePassword { get; set; }
     }
 }

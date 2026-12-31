@@ -11,5 +11,9 @@ namespace Modrsina.Application.Interface
         Task DeleteAsync(Guid publicId);
         Task<List<CourseDto>> GetEnrolledCoursesAsync();
         Task<CourseDetailsDto> GetCourseDetailsAsync(Guid publicId);
+        Task<CourseDetailsDto> SetClosedAsync(Guid publicId, bool closed);
+        Task<CourseDetailsDto> SetBlockedAsync(Guid publicId, bool blocked);
+        Task<CourseDetailsDto> SetImageAsync(Guid publicId, IImageFile file);
+        Task<CourseStudentsDto> GetStudentsAsync(Guid publicId);
     }
 }

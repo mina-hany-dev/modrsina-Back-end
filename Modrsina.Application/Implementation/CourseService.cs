@@ -16,7 +16,8 @@ namespace Modrsina.Application.Implementation
         ITeacherLevel teacherLevel,
         IExam exam,
         ICourseEnrollmentRepo enrollmentRepo,
-        IVedioRepo vedioRepo) : ICourseService
+        IVedioRepo vedioRepo,
+        IFileStorageService fileStorageService) : ICourseService
     {
         private readonly ICourse _courseRepo = course;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
@@ -26,6 +27,7 @@ namespace Modrsina.Application.Implementation
         private readonly IExam _exam = exam;
         private readonly ICourseEnrollmentRepo _enrollmentRepo = enrollmentRepo;
         private readonly IVedioRepo _vedioRepo = vedioRepo;
+        private readonly IFileStorageService _fileStorageService = fileStorageService;
 
         public async Task<CourseDto> AddCourseAsync(AddCourseDto dto)
         {
@@ -163,7 +165,8 @@ namespace Modrsina.Application.Implementation
             if (course is null)
                 throw new NotFoundException("Course not found.");
 
-            var isOwner = user is Teacher && course.TeacherId == userId;
+            var isOwner = user.Role == Roles.Admin ||
+                (user is Teacher && course.TeacherId == userId);
 
             if (!isOwner)
             {
@@ -200,6 +203,97 @@ namespace Modrsina.Application.Implementation
                 Exams = exams
                     .Where(x => isOwner || x.IsActive)
                     .Select(ExamMapper.ToDto)
+                    .ToList()
+            };
+        }
+
+        public async Task<CourseDetailsDto> SetClosedAsync(Guid publicId, bool closed)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await GetOwnedCourseAsync(publicId, teacherId);
+
+            course.SetClosed(closed);
+
+            await _courseRepo.UpdateCourseAsync(course);
+            await _unitOfWork.SaveChangesAsync();
+
+            return await GetCourseDetailsAsync(publicId);
+        }
+
+        public async Task<CourseDetailsDto> SetBlockedAsync(Guid publicId, bool blocked)
+        {
+            var userId = _jwtService.GetIdByJwt();
+
+            var user = await _userrepo.GetByIdAsync(userId);
+
+            if (user is null || user.Role != Roles.Admin)
+                throw new ForbiddenException("Admin account required.");
+
+            var course = await _courseRepo.GetCourseByPublicIdAsync(publicId);
+
+            if (course is null)
+                throw new NotFoundException("Course not found.");
+
+            course.SetBlocked(blocked);
+
+            await _courseRepo.UpdateCourseAsync(course);
+            await _unitOfWork.SaveChangesAsync();
+
+            return await GetCourseDetailsAsync(publicId);
+        }
+
+        public async Task<CourseDetailsDto> SetImageAsync(Guid publicId, IImageFile file)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await GetOwnedCourseAsync(publicId, teacherId);
+
+            if (file is null || file.Length == 0)
+                throw new BadRequestException("Please select an image.");
+
+            if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                throw new BadRequestException("The course image must be an image.");
+
+            var path = await _fileStorageService.SaveAsync(file, "courses");
+
+            course.ChangeImage(path);
+
+            await _courseRepo.UpdateCourseAsync(course);
+            await _unitOfWork.SaveChangesAsync();
+
+            return await GetCourseDetailsAsync(publicId);
+        }
+
+        public async Task<CourseStudentsDto> GetStudentsAsync(Guid publicId)
+        {
+            var teacherId = await GetCurrentTeacherIdAsync();
+
+            var course = await GetOwnedCourseAsync(publicId, teacherId);
+
+            var enrollments = await _enrollmentRepo.GetByCourseIdAsync(course.Id);
+
+            var videos = await _vedioRepo.GetByCourseIdAsync(course.Id);
+
+            var exams = await _exam.GetByCourseIdAsync(course.Id);
+
+            return new CourseStudentsDto
+            {
+                PublicId = course.PublicId,
+                Title = course.Title,
+                CountOfStudents = enrollments.Count,
+                CountOfVideos = videos.Count,
+                CountOfExams = exams.Count(),
+                Students = enrollments
+                    .Where(x => x.Student is not null)
+                    .Select(x => new CourseStudentDto
+                    {
+                        PublicId = x.Student.PublicId,
+                        Name = $"{x.Student.FirstName} {x.Student.LastName}",
+                        PhoneNumber = x.Student.PhoneNumber,
+                        Level = x.Student.Level,
+                        EnrolledAt = x.EnrolledAt
+                    })
                     .ToList()
             };
         }

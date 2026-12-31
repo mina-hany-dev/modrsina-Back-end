@@ -44,6 +44,45 @@ namespace Modrsina.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Teacher")]
+        [HttpPut("{publicId:guid}/closed")]
+        public async Task<IActionResult> SetClosed(
+            Guid publicId,
+            [FromBody] SetCourseClosedDto dto)
+        {
+            var result = await _courseService.SetClosedAsync(publicId, dto.Closed);
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPut("{publicId:guid}/blocked")]
+        public async Task<IActionResult> SetBlocked(
+            Guid publicId,
+            [FromBody] SetCourseBlockedDto dto)
+        {
+            var result = await _courseService.SetBlockedAsync(publicId, dto.Blocked);
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpPut("{publicId:guid}/image")]
+        public async Task<IActionResult> SetImage(Guid publicId, IFormFile file)
+        {
+            var result = await _courseService.SetImageAsync(
+                publicId,
+                new Modrsina.Adapters.FormFileAdapter(file));
+
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [HttpGet("{publicId:guid}/students")]
+        public async Task<IActionResult> GetStudents(Guid publicId)
+        {
+            var result = await _courseService.GetStudentsAsync(publicId);
+            return Ok(result);
+        }
+
         // Student Actions 
         [Authorize(Roles = "Student")]
         [HttpGet("my-courses")]

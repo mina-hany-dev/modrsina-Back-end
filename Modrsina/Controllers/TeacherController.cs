@@ -46,6 +46,71 @@ namespace Modrsina.Controllers
 
         [Authorize(Roles = "Teacher")]
         [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMyProfile()
+        {
+            var profile = await _teacherService.GetMyProfileAsync();
+            return Ok(profile);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpPatch("me")]
+        public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateTeacherProfileDto dto)
+        {
+            var profile = await _teacherService.UpdateMyProfileAsync(dto);
+            return Ok(profile);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpPut("me/password")]
+        public async Task<IActionResult> ChangeMyPassword([FromBody] ChangePasswordDto dto)
+        {
+            await _teacherService.ChangeMyPasswordAsync(dto);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpPut("me/avatar")]
+        public async Task<IActionResult> SetMyAvatar(IFormFile file)
+        {
+            var profile = await _teacherService.SetMyAvatarAsync(
+                new Modrsina.Adapters.FormFileAdapter(file));
+
+            return Ok(profile);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpGet("levels")]
+        public async Task<IActionResult> GetMyLevels()
+        {
+            var levels = await _teacherService.GetMyLevelsAsync();
+            return Ok(levels);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpPost("levels")]
+        public async Task<IActionResult> AddMyLevel([FromBody] AddTeacherLevelDto dto)
+        {
+            var level = await _teacherService.AddMyLevelAsync(dto);
+            return Ok(level);
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
+        [HttpDelete("levels/{level}")]
+        public async Task<IActionResult> RemoveMyLevel(Modrsina.Domain.enums.Level level)
+        {
+            await _teacherService.RemoveMyLevelAsync(level);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "Teacher")]
+        [ServiceFilter(typeof(UserAccessFilter))]
         [HttpPost("join-code/rotate")]
         public async Task<IActionResult> RotateJoinCode()
         {

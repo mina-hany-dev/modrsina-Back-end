@@ -13,5 +13,6 @@ namespace Modrsina.Domain.Interfaces
         Task AddAsync(TeacherLevels teacherLevel);
         Task<List<TeacherLevels>> GetLevlesByTeacherId(int Id);
         Task<TeacherLevels?> GetByTeacherIdAndLevelAsync(int teacherId, Level level);
+        Task DeleteAsync(TeacherLevels teacherLevel);
     }
 }

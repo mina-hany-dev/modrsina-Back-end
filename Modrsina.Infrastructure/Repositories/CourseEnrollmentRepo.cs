@@ -35,6 +35,16 @@ namespace Modrsina.Infrastructure.Repositories
                     x.StudentId == studentId);
         }
 
+        public async Task<List<CourseEnrollment>> GetByCourseIdAsync(int courseId)
+        {
+            return await _context.CourseEnrollments
+                .AsNoTracking()
+                .Include(x => x.Student)
+                .Where(x => x.CourseId == courseId)
+                .OrderBy(x => x.EnrolledAt)
+                .ToListAsync();
+        }
+
         public async Task<List<CourseEnrollment>> GetByStudentIdAsync(int studentId)
         {
             return await _context.CourseEnrollments

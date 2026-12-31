@@ -104,6 +104,24 @@ namespace Modrsina.Domain.Entities
             Closed = !Closed;
         }
 
+        public void SetClosed(bool closed)
+        {
+            Closed = closed;
+            LastUpdatedAt = DateTime.UtcNow;
+        }
+
+        public void SetBlocked(bool blocked)
+        {
+            IsBlocked = blocked;
+            LastUpdatedAt = DateTime.UtcNow;
+        }
+
+        public void ChangeImage(string? imgPath)
+        {
+            ImgPath = imgPath;
+            LastUpdatedAt = DateTime.UtcNow;
+        }
+
         public void ChangePrice(decimal NewPrice)
         {
             CheckPrice(NewPrice);
