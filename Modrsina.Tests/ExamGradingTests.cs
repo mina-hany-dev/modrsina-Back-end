@@ -217,6 +217,55 @@ namespace Modrsina.Tests
         }
 
         [Fact]
+        public async Task Submit_WithoutATimeLimitHasNoExpiry()
+        {
+            await using var db = new TestDatabase();
+            var (teacher, student, exam) = await SetupAsync(db);
+
+            var openExam = new Exam("Open quiz", 0, exam.CourseId);
+            await db.Exams.AddAsync(openExam);
+            await db.Context.SaveChangesAsync();
+
+            var openRequest = new QuestionRequest { examId = openExam.Id };
+
+            openRequest.addQuestionDtos.Add(new AddQuestionDto
+            {
+                Title = "The earth is flat.",
+                QuestionExplain = "True or false",
+                QuestionDegree = 3,
+                QuestionType = QuestionType.TF,
+                CorrectAnswer = false
+            });
+
+            var teacherServices = new TestServices(db, teacher.Id);
+            await teacherServices.ExamService.AddQuestionToExam(openRequest);
+
+            var services = new TestServices(db, student.Id);
+
+            var started = await services.ExamService.GetExamForStudentAsync(openExam.Id);
+
+            Assert.Equal(0, started.ExpireAt);
+
+            var openQuestion = db.Context.questions
+                .Single(x => x.ExamId == openExam.Id);
+
+            var result = await services.ExamService.SubmitAsync(openExam.Id, new SubmitExamDto
+            {
+                AttemptToken = started.AttemptToken,
+                Answers =
+                {
+                    new SubmitAnswerDto
+                    {
+                        QuestionId = openQuestion.Id,
+                        TrueFalseAnswer = false
+                    }
+                }
+            });
+
+            Assert.Equal(3, result.Score);
+        }
+
+        [Fact]
         public async Task Submit_RejectsWithoutAnAttemptToken()
         {
             await using var db = new TestDatabase();

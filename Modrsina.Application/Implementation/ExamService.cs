@@ -113,8 +113,10 @@ namespace Modrsina.Application.Implementation
 
             var questions = await _questionRepo.GetByExamIdAsync(examId);
 
-            var expiresAt = DateTimeOffset.UtcNow.AddMinutes(
-                exam.DurationInMinutes + AttemptGraceMinutes);
+            var expiresAt = exam.DurationInMinutes > 0
+                ? DateTimeOffset.UtcNow.AddMinutes(
+                    exam.DurationInMinutes + AttemptGraceMinutes)
+                : (DateTimeOffset?)null;
 
             var ticket = new ExamAttemptTicket
             {
@@ -130,7 +132,7 @@ namespace Modrsina.Application.Implementation
                 Description = exam.Description,
                 DurationInMinutes = exam.DurationInMinutes,
                 AttemptToken = _attemptTokenService.Create(ticket),
-                ExpireAt = expiresAt.ToUnixTimeSeconds(),
+                ExpireAt = expiresAt?.ToUnixTimeSeconds() ?? 0,
                 Questions = questions.Select(ToQuestionDto).ToList()
             };
         }
@@ -417,8 +419,11 @@ namespace Modrsina.Application.Implementation
                 throw new BadRequestException("Invalid exam session.");
             }
 
-            if (ticket.ExpiresAt <= DateTimeOffset.UtcNow)
+            if (ticket.ExpiresAt.HasValue &&
+                ticket.ExpiresAt.Value <= DateTimeOffset.UtcNow)
+            {
                 throw new BadRequestException("The exam time is over.");
+            }
         }
 
         private static ExamAttemptResultDto ToAttemptResult(ExamAttempt attempt)

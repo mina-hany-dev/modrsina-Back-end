@@ -53,7 +53,7 @@ namespace Modrsina.Domain.Entities
                 if (string.IsNullOrWhiteSpace(title))
                     throw new ArgumentException("Title is required.");
 
-                if (durationInMinutes <= 0)
+                if (durationInMinutes < 0)
                     throw new ArgumentException("Invalid exam duration.");
 
                 if (courseId <= 0)
@@ -80,7 +80,7 @@ namespace Modrsina.Domain.Entities
                 if (string.IsNullOrWhiteSpace(title))
                     throw new ArgumentException("Title is required.");
 
-                if (totalMarks <= 0 || durationInMinutes <= 0)
+                if (totalMarks <= 0 || durationInMinutes < 0)
                     throw new ArgumentException("Invalid exam settings.");
 
                 if (startAt.HasValue && endAt.HasValue && endAt <= startAt)
@@ -111,7 +111,7 @@ namespace Modrsina.Domain.Entities
                 if (string.IsNullOrWhiteSpace(title))
                     throw new ArgumentException("Title is required.");
 
-                if (durationInMinutes <= 0)
+                if (durationInMinutes < 0)
                     throw new ArgumentException("Invalid exam duration.");
 
                 Title = title.Trim();

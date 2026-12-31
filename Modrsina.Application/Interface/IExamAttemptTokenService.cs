@@ -13,6 +13,6 @@ namespace Modrsina.Application.Interface
     {
         public int ExamId { get; set; }
         public int StudentId { get; set; }
-        public DateTimeOffset ExpiresAt { get; set; }
+        public DateTimeOffset? ExpiresAt { get; set; }
     }
 }

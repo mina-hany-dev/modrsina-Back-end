@@ -26,7 +26,7 @@ namespace Modrsina.Infrastructure.ServiceImplementation
                 ":",
                 ticket.ExamId,
                 ticket.StudentId,
-                ticket.ExpiresAt.ToUnixTimeSeconds());
+                ticket.ExpiresAt?.ToUnixTimeSeconds() ?? 0);
 
             return $"{Encode(payload)}.{Sign(payload)}";
         }
@@ -69,7 +69,9 @@ namespace Modrsina.Infrastructure.ServiceImplementation
             {
                 ExamId = examId,
                 StudentId = studentId,
-                ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(expiresAt)
+                ExpiresAt = expiresAt == 0
+                    ? null
+                    : DateTimeOffset.FromUnixTimeSeconds(expiresAt)
             };
         }
 
